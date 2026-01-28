@@ -1,0 +1,3315 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSav - Fallout Shelter Save Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #ff0080;
+            --color-secondary: #00ff9f;
+            --color-tertiary: #00a2ff;
+            --color-bg: #050810;
+            --color-panel: rgba(10, 15, 30, 0.7);
+            --color-border: rgba(0, 162, 255, 0.3);
+            --gradient-1: rgba(255, 0, 128, 0.15);
+            --gradient-2: rgba(0, 162, 255, 0.15);
+            --gradient-3: rgba(0, 255, 159, 0.1);
+            --header-gradient-1: rgba(255, 0, 128, 0.1);
+            --header-gradient-2: rgba(0, 162, 255, 0.1);
+            --header-gradient-3: rgba(0, 255, 159, 0.1);
+            --upload-gradient-1: rgba(255, 0, 128, 0.05);
+            --upload-gradient-2: rgba(0, 162, 255, 0.05);
+            --upload-gradient-3: rgba(0, 255, 159, 0.05);
+            --button-gradient-1: rgba(255, 0, 128, 0.4);
+            --button-gradient-2: rgba(0, 255, 159, 0.4);
+            --tab-gradient-1: rgba(255, 0, 128, 0.2);
+            --tab-gradient-2: rgba(0, 162, 255, 0.2);
+            --glow-primary: rgba(255, 0, 128, 0.5);
+            --glow-secondary: rgba(0, 255, 159, 0.5);
+            --glow-tertiary: rgba(0, 162, 255, 0.5);
+            --notification-text: #00ff9f;
+        }
+
+        /* Vault-Tec Theme */
+        body.theme-vaulttec {
+            --color-primary: #ffd100;
+            --color-secondary: #00a2ff;
+            --color-tertiary: #ffd100;
+            --color-bg: #0a0e1a;
+            --gradient-1: rgba(255, 209, 0, 0.15);
+            --gradient-2: rgba(0, 162, 255, 0.15);
+            --gradient-3: rgba(255, 209, 0, 0.1);
+            --header-gradient-1: rgba(255, 209, 0, 0.1);
+            --header-gradient-2: rgba(0, 162, 255, 0.1);
+            --header-gradient-3: rgba(255, 209, 0, 0.1);
+            --upload-gradient-1: rgba(255, 209, 0, 0.05);
+            --upload-gradient-2: rgba(0, 162, 255, 0.05);
+            --upload-gradient-3: rgba(255, 209, 0, 0.05);
+            --button-gradient-1: rgba(255, 209, 0, 0.4);
+            --button-gradient-2: rgba(0, 162, 255, 0.4);
+            --tab-gradient-1: rgba(255, 209, 0, 0.2);
+            --tab-gradient-2: rgba(0, 162, 255, 0.2);
+            --glow-primary: rgba(255, 209, 0, 0.5);
+            --glow-secondary: rgba(0, 162, 255, 0.5);
+            --glow-tertiary: rgba(255, 209, 0, 0.5);
+            --notification-text: #ffd100;
+        }
+
+        /* Nuka Cola Theme */
+        body.theme-nukacola {
+            --color-primary: #ff3366;
+            --color-secondary: #ffffff;
+            --color-tertiary: #ff6699;
+            --color-bg: #1a0505;
+            --gradient-1: rgba(255, 51, 102, 0.15);
+            --gradient-2: rgba(255, 102, 153, 0.15);
+            --gradient-3: rgba(255, 51, 102, 0.1);
+            --header-gradient-1: rgba(255, 51, 102, 0.1);
+            --header-gradient-2: rgba(255, 102, 153, 0.1);
+            --header-gradient-3: rgba(255, 51, 102, 0.1);
+            --upload-gradient-1: rgba(255, 51, 102, 0.05);
+            --upload-gradient-2: rgba(255, 102, 153, 0.05);
+            --upload-gradient-3: rgba(255, 51, 102, 0.05);
+            --button-gradient-1: rgba(255, 51, 102, 0.4);
+            --button-gradient-2: rgba(255, 102, 153, 0.4);
+            --tab-gradient-1: rgba(255, 51, 102, 0.2);
+            --tab-gradient-2: rgba(255, 102, 153, 0.2);
+            --glow-primary: rgba(255, 51, 102, 0.5);
+            --glow-secondary: rgba(255, 255, 255, 0.5);
+            --glow-tertiary: rgba(255, 102, 153, 0.5);
+            --notification-text: #ffffff;
+        }
+
+        /* Wasteland Theme */
+        body.theme-wasteland {
+            --color-primary: #c97a3a;
+            --color-secondary: #8b6f47;
+            --color-tertiary: #d4a574;
+            --color-bg: #1a1410;
+            --gradient-1: rgba(201, 122, 58, 0.15);
+            --gradient-2: rgba(212, 165, 116, 0.15);
+            --gradient-3: rgba(139, 111, 71, 0.1);
+            --header-gradient-1: rgba(201, 122, 58, 0.1);
+            --header-gradient-2: rgba(212, 165, 116, 0.1);
+            --header-gradient-3: rgba(139, 111, 71, 0.1);
+            --upload-gradient-1: rgba(201, 122, 58, 0.05);
+            --upload-gradient-2: rgba(212, 165, 116, 0.05);
+            --upload-gradient-3: rgba(139, 111, 71, 0.05);
+            --button-gradient-1: rgba(201, 122, 58, 0.4);
+            --button-gradient-2: rgba(212, 165, 116, 0.4);
+            --tab-gradient-1: rgba(201, 122, 58, 0.2);
+            --tab-gradient-2: rgba(212, 165, 116, 0.2);
+            --glow-primary: rgba(201, 122, 58, 0.5);
+            --glow-secondary: rgba(139, 111, 71, 0.5);
+            --glow-tertiary: rgba(212, 165, 116, 0.5);
+            --notification-text: #d4a574;
+        }
+
+        /* Med-X Theme */
+        body.theme-medx {
+            --color-primary: #00ffcc;
+            --color-secondary: #66ffdd;
+            --color-tertiary: #00ccaa;
+            --color-bg: #0a1a15;
+            --gradient-1: rgba(0, 255, 204, 0.15);
+            --gradient-2: rgba(0, 204, 170, 0.15);
+            --gradient-3: rgba(102, 255, 221, 0.1);
+            --header-gradient-1: rgba(0, 255, 204, 0.1);
+            --header-gradient-2: rgba(0, 204, 170, 0.1);
+            --header-gradient-3: rgba(102, 255, 221, 0.1);
+            --upload-gradient-1: rgba(0, 255, 204, 0.05);
+            --upload-gradient-2: rgba(0, 204, 170, 0.05);
+            --upload-gradient-3: rgba(102, 255, 221, 0.05);
+            --button-gradient-1: rgba(0, 255, 204, 0.4);
+            --button-gradient-2: rgba(102, 255, 221, 0.4);
+            --tab-gradient-1: rgba(0, 255, 204, 0.2);
+            --tab-gradient-2: rgba(0, 204, 170, 0.2);
+            --glow-primary: rgba(0, 255, 204, 0.5);
+            --glow-secondary: rgba(102, 255, 221, 0.5);
+            --glow-tertiary: rgba(0, 204, 170, 0.5);
+            --notification-text: #66ffdd;
+        }
+
+        /* Brotherhood Theme */
+        body.theme-brotherhood {
+            --color-primary: #ff6600;
+            --color-secondary: #8899aa;
+            --color-tertiary: #ff8833;
+            --color-bg: #0f0f15;
+            --gradient-1: rgba(255, 102, 0, 0.15);
+            --gradient-2: rgba(136, 153, 170, 0.15);
+            --gradient-3: rgba(255, 136, 51, 0.1);
+            --header-gradient-1: rgba(255, 102, 0, 0.1);
+            --header-gradient-2: rgba(136, 153, 170, 0.1);
+            --header-gradient-3: rgba(255, 136, 51, 0.1);
+            --upload-gradient-1: rgba(255, 102, 0, 0.05);
+            --upload-gradient-2: rgba(136, 153, 170, 0.05);
+            --upload-gradient-3: rgba(255, 136, 51, 0.05);
+            --button-gradient-1: rgba(255, 102, 0, 0.4);
+            --button-gradient-2: rgba(136, 153, 170, 0.4);
+            --tab-gradient-1: rgba(255, 102, 0, 0.2);
+            --tab-gradient-2: rgba(136, 153, 170, 0.2);
+            --glow-primary: rgba(255, 102, 0, 0.5);
+            --glow-secondary: rgba(136, 153, 170, 0.5);
+            --glow-tertiary: rgba(255, 136, 51, 0.5);
+            --notification-text: #ff8833;
+        }
+
+        /* Institute Theme */
+        body.theme-institute {
+            --color-primary: #e6f7ff;
+            --color-secondary: #4da6ff;
+            --color-tertiary: #99d6ff;
+            --color-bg: #0a0d12;
+            --gradient-1: rgba(230, 247, 255, 0.15);
+            --gradient-2: rgba(77, 166, 255, 0.15);
+            --gradient-3: rgba(153, 214, 255, 0.1);
+            --header-gradient-1: rgba(230, 247, 255, 0.1);
+            --header-gradient-2: rgba(77, 166, 255, 0.1);
+            --header-gradient-3: rgba(153, 214, 255, 0.1);
+            --upload-gradient-1: rgba(230, 247, 255, 0.05);
+            --upload-gradient-2: rgba(77, 166, 255, 0.05);
+            --upload-gradient-3: rgba(153, 214, 255, 0.05);
+            --button-gradient-1: rgba(230, 247, 255, 0.4);
+            --button-gradient-2: rgba(77, 166, 255, 0.4);
+            --tab-gradient-1: rgba(230, 247, 255, 0.2);
+            --tab-gradient-2: rgba(77, 166, 255, 0.2);
+            --glow-primary: rgba(230, 247, 255, 0.5);
+            --glow-secondary: rgba(77, 166, 255, 0.5);
+            --glow-tertiary: rgba(153, 214, 255, 0.5);
+            --notification-text: #e6f7ff;
+        }
+
+        /* Railroad Theme */
+        body.theme-railroad {
+            --color-primary: #cc0000;
+            --color-secondary: #ffffff;
+            --color-tertiary: #ff3333;
+            --color-bg: #0f0808;
+            --gradient-1: rgba(204, 0, 0, 0.15);
+            --gradient-2: rgba(255, 255, 255, 0.15);
+            --gradient-3: rgba(255, 51, 51, 0.1);
+            --header-gradient-1: rgba(204, 0, 0, 0.1);
+            --header-gradient-2: rgba(255, 255, 255, 0.1);
+            --header-gradient-3: rgba(255, 51, 51, 0.1);
+            --upload-gradient-1: rgba(204, 0, 0, 0.05);
+            --upload-gradient-2: rgba(255, 255, 255, 0.05);
+            --upload-gradient-3: rgba(255, 51, 51, 0.05);
+            --button-gradient-1: rgba(204, 0, 0, 0.4);
+            --button-gradient-2: rgba(255, 255, 255, 0.4);
+            --tab-gradient-1: rgba(204, 0, 0, 0.2);
+            --tab-gradient-2: rgba(255, 51, 51, 0.2);
+            --glow-primary: rgba(204, 0, 0, 0.5);
+            --glow-secondary: rgba(255, 255, 255, 0.5);
+            --glow-tertiary: rgba(255, 51, 51, 0.5);
+            --notification-text: #ffffff;
+        }
+
+        /* Enclave Theme */
+        body.theme-enclave {
+            --color-primary: #00ff66;
+            --color-secondary: #333333;
+            --color-tertiary: #66ff99;
+            --color-bg: #050a05;
+            --gradient-1: rgba(0, 255, 102, 0.15);
+            --gradient-2: rgba(51, 51, 51, 0.15);
+            --gradient-3: rgba(102, 255, 153, 0.1);
+            --header-gradient-1: rgba(0, 255, 102, 0.1);
+            --header-gradient-2: rgba(51, 51, 51, 0.1);
+            --header-gradient-3: rgba(102, 255, 153, 0.1);
+            --upload-gradient-1: rgba(0, 255, 102, 0.05);
+            --upload-gradient-2: rgba(51, 51, 51, 0.05);
+            --upload-gradient-3: rgba(102, 255, 153, 0.05);
+            --button-gradient-1: rgba(0, 255, 102, 0.4);
+            --button-gradient-2: rgba(51, 51, 51, 0.4);
+            --tab-gradient-1: rgba(0, 255, 102, 0.2);
+            --tab-gradient-2: rgba(102, 255, 153, 0.2);
+            --glow-primary: rgba(0, 255, 102, 0.5);
+            --glow-secondary: rgba(51, 51, 51, 0.5);
+            --glow-tertiary: rgba(102, 255, 153, 0.5);
+            --notification-text: #66ff99;
+        }
+
+        /* Sunset Theme */
+        body.theme-sunset {
+            --color-primary: #ff6600;
+            --color-secondary: #cc33ff;
+            --color-tertiary: #ff9933;
+            --color-bg: #140a0f;
+            --gradient-1: rgba(255, 102, 0, 0.15);
+            --gradient-2: rgba(204, 51, 255, 0.15);
+            --gradient-3: rgba(255, 153, 51, 0.1);
+            --header-gradient-1: rgba(255, 102, 0, 0.1);
+            --header-gradient-2: rgba(204, 51, 255, 0.1);
+            --header-gradient-3: rgba(255, 153, 51, 0.1);
+            --upload-gradient-1: rgba(255, 102, 0, 0.05);
+            --upload-gradient-2: rgba(204, 51, 255, 0.05);
+            --upload-gradient-3: rgba(255, 153, 51, 0.05);
+            --button-gradient-1: rgba(255, 102, 0, 0.4);
+            --button-gradient-2: rgba(204, 51, 255, 0.4);
+            --tab-gradient-1: rgba(255, 102, 0, 0.2);
+            --tab-gradient-2: rgba(204, 51, 255, 0.2);
+            --glow-primary: rgba(255, 102, 0, 0.5);
+            --glow-secondary: rgba(204, 51, 255, 0.5);
+            --glow-tertiary: rgba(255, 153, 51, 0.5);
+            --notification-text: #ff9933;
+        }
+
+        /* X-01 Theme */
+        body.theme-x01 {
+            --color-primary: #ff0000;
+            --color-secondary: #333333;
+            --color-tertiary: #cc0000;
+            --color-bg: #0a0505;
+            --gradient-1: rgba(255, 0, 0, 0.15);
+            --gradient-2: rgba(51, 51, 51, 0.15);
+            --gradient-3: rgba(204, 0, 0, 0.1);
+            --header-gradient-1: rgba(255, 0, 0, 0.1);
+            --header-gradient-2: rgba(51, 51, 51, 0.1);
+            --header-gradient-3: rgba(204, 0, 0, 0.1);
+            --upload-gradient-1: rgba(255, 0, 0, 0.05);
+            --upload-gradient-2: rgba(51, 51, 51, 0.05);
+            --upload-gradient-3: rgba(204, 0, 0, 0.05);
+            --button-gradient-1: rgba(255, 0, 0, 0.4);
+            --button-gradient-2: rgba(51, 51, 51, 0.4);
+            --tab-gradient-1: rgba(255, 0, 0, 0.2);
+            --tab-gradient-2: rgba(51, 51, 51, 0.2);
+            --glow-primary: rgba(255, 0, 0, 0.5);
+            --glow-secondary: rgba(51, 51, 51, 0.5);
+            --glow-tertiary: rgba(204, 0, 0, 0.5);
+            --notification-text: #ff6666;
+        }
+
+        /* Vim! Theme */
+        body.theme-vim {
+            --color-primary: #ff7700;
+            --color-secondary: #00ccaa;
+            --color-tertiary: #ff9933;
+            --color-bg: #0a120f;
+            --gradient-1: rgba(255, 119, 0, 0.15);
+            --gradient-2: rgba(0, 204, 170, 0.15);
+            --gradient-3: rgba(255, 153, 51, 0.1);
+            --header-gradient-1: rgba(255, 119, 0, 0.1);
+            --header-gradient-2: rgba(0, 204, 170, 0.1);
+            --header-gradient-3: rgba(255, 153, 51, 0.1);
+            --upload-gradient-1: rgba(255, 119, 0, 0.05);
+            --upload-gradient-2: rgba(0, 204, 170, 0.05);
+            --upload-gradient-3: rgba(255, 153, 51, 0.05);
+            --button-gradient-1: rgba(255, 119, 0, 0.4);
+            --button-gradient-2: rgba(0, 204, 170, 0.4);
+            --tab-gradient-1: rgba(255, 119, 0, 0.2);
+            --tab-gradient-2: rgba(0, 204, 170, 0.2);
+            --glow-primary: rgba(255, 119, 0, 0.5);
+            --glow-secondary: rgba(0, 204, 170, 0.5);
+            --glow-tertiary: rgba(255, 153, 51, 0.5);
+            --notification-text: #00ccaa;
+        }
+
+        /* Glowing Sea Theme */
+        body.theme-glowingsea {
+            --color-primary: #ccff00;
+            --color-secondary: #88ff44;
+            --color-tertiary: #aaff22;
+            --color-bg: #0f1505;
+            --gradient-1: rgba(204, 255, 0, 0.15);
+            --gradient-2: rgba(136, 255, 68, 0.15);
+            --gradient-3: rgba(170, 255, 34, 0.1);
+            --header-gradient-1: rgba(204, 255, 0, 0.1);
+            --header-gradient-2: rgba(136, 255, 68, 0.1);
+            --header-gradient-3: rgba(170, 255, 34, 0.1);
+            --upload-gradient-1: rgba(204, 255, 0, 0.05);
+            --upload-gradient-2: rgba(136, 255, 68, 0.05);
+            --upload-gradient-3: rgba(170, 255, 34, 0.05);
+            --button-gradient-1: rgba(204, 255, 0, 0.4);
+            --button-gradient-2: rgba(136, 255, 68, 0.4);
+            --tab-gradient-1: rgba(204, 255, 0, 0.2);
+            --tab-gradient-2: rgba(136, 255, 68, 0.2);
+            --glow-primary: rgba(204, 255, 0, 0.5);
+            --glow-secondary: rgba(136, 255, 68, 0.5);
+            --glow-tertiary: rgba(170, 255, 34, 0.5);
+            --notification-text: #ccff00;
+        }
+
+        /* Synth Theme */
+        body.theme-synth {
+            --color-primary: #ffffff;
+            --color-secondary: #ff3333;
+            --color-tertiary: #ffcccc;
+            --color-bg: #0f0808;
+            --gradient-1: rgba(255, 255, 255, 0.15);
+            --gradient-2: rgba(255, 51, 51, 0.15);
+            --gradient-3: rgba(255, 204, 204, 0.1);
+            --header-gradient-1: rgba(255, 255, 255, 0.1);
+            --header-gradient-2: rgba(255, 51, 51, 0.1);
+            --header-gradient-3: rgba(255, 204, 204, 0.1);
+            --upload-gradient-1: rgba(255, 255, 255, 0.05);
+            --upload-gradient-2: rgba(255, 51, 51, 0.05);
+            --upload-gradient-3: rgba(255, 204, 204, 0.05);
+            --button-gradient-1: rgba(255, 255, 255, 0.4);
+            --button-gradient-2: rgba(255, 51, 51, 0.4);
+            --tab-gradient-1: rgba(255, 255, 255, 0.2);
+            --tab-gradient-2: rgba(255, 51, 51, 0.2);
+            --glow-primary: rgba(255, 255, 255, 0.5);
+            --glow-secondary: rgba(255, 51, 51, 0.5);
+            --glow-tertiary: rgba(255, 204, 204, 0.5);
+            --notification-text: #ffffff;
+        }
+
+        /* Pre-War Gold Theme */
+        body.theme-prewargold {
+            --color-primary: #ffaa00;
+            --color-secondary: #ffdd55;
+            --color-tertiary: #ff8800;
+            --color-bg: #120f05;
+            --gradient-1: rgba(255, 170, 0, 0.15);
+            --gradient-2: rgba(255, 221, 85, 0.15);
+            --gradient-3: rgba(255, 136, 0, 0.1);
+            --header-gradient-1: rgba(255, 170, 0, 0.1);
+            --header-gradient-2: rgba(255, 221, 85, 0.1);
+            --header-gradient-3: rgba(255, 136, 0, 0.1);
+            --upload-gradient-1: rgba(255, 170, 0, 0.05);
+            --upload-gradient-2: rgba(255, 221, 85, 0.05);
+            --upload-gradient-3: rgba(255, 136, 0, 0.05);
+            --button-gradient-1: rgba(255, 170, 0, 0.4);
+            --button-gradient-2: rgba(255, 221, 85, 0.4);
+            --tab-gradient-1: rgba(255, 170, 0, 0.2);
+            --tab-gradient-2: rgba(255, 221, 85, 0.2);
+            --glow-primary: rgba(255, 170, 0, 0.5);
+            --glow-secondary: rgba(255, 221, 85, 0.5);
+            --glow-tertiary: rgba(255, 136, 0, 0.5);
+            --notification-text: #ffdd55;
+        }
+
+        /* Mr. Handy Theme */
+        body.theme-mrhandy {
+            --color-primary: #aaccee;
+            --color-secondary: #ddeeff;
+            --color-tertiary: #88aadd;
+            --color-bg: #08090f;
+            --gradient-1: rgba(170, 204, 238, 0.15);
+            --gradient-2: rgba(221, 238, 255, 0.15);
+            --gradient-3: rgba(136, 170, 221, 0.1);
+            --header-gradient-1: rgba(170, 204, 238, 0.1);
+            --header-gradient-2: rgba(221, 238, 255, 0.1);
+            --header-gradient-3: rgba(136, 170, 221, 0.1);
+            --upload-gradient-1: rgba(170, 204, 238, 0.05);
+            --upload-gradient-2: rgba(221, 238, 255, 0.05);
+            --upload-gradient-3: rgba(136, 170, 221, 0.05);
+            --button-gradient-1: rgba(170, 204, 238, 0.4);
+            --button-gradient-2: rgba(221, 238, 255, 0.4);
+            --tab-gradient-1: rgba(170, 204, 238, 0.2);
+            --tab-gradient-2: rgba(221, 238, 255, 0.2);
+            --glow-primary: rgba(170, 204, 238, 0.5);
+            --glow-secondary: rgba(221, 238, 255, 0.5);
+            --glow-tertiary: rgba(136, 170, 221, 0.5);
+            --notification-text: #ddeeff;
+        }
+
+        /* Blood Pack Theme */
+        body.theme-bloodpack {
+            --color-primary: #aa0000;
+            --color-secondary: #ff4444;
+            --color-tertiary: #dd2222;
+            --color-bg: #100303;
+            --gradient-1: rgba(170, 0, 0, 0.15);
+            --gradient-2: rgba(255, 68, 68, 0.15);
+            --gradient-3: rgba(221, 34, 34, 0.1);
+            --header-gradient-1: rgba(170, 0, 0, 0.1);
+            --header-gradient-2: rgba(255, 68, 68, 0.1);
+            --header-gradient-3: rgba(221, 34, 34, 0.1);
+            --upload-gradient-1: rgba(170, 0, 0, 0.05);
+            --upload-gradient-2: rgba(255, 68, 68, 0.05);
+            --upload-gradient-3: rgba(221, 34, 34, 0.05);
+            --button-gradient-1: rgba(170, 0, 0, 0.4);
+            --button-gradient-2: rgba(255, 68, 68, 0.4);
+            --tab-gradient-1: rgba(170, 0, 0, 0.2);
+            --tab-gradient-2: rgba(221, 34, 34, 0.2);
+            --glow-primary: rgba(170, 0, 0, 0.5);
+            --glow-secondary: rgba(255, 68, 68, 0.5);
+            --glow-tertiary: rgba(221, 34, 34, 0.5);
+            --notification-text: #ff4444;
+        }
+
+        /* Lucky 38 Theme */
+        body.theme-lucky38 {
+            --color-primary: #ffcc00;
+            --color-secondary: #44cc44;
+            --color-tertiary: #ffdd55;
+            --color-bg: #0a0f05;
+            --gradient-1: rgba(255, 204, 0, 0.15);
+            --gradient-2: rgba(68, 204, 68, 0.15);
+            --gradient-3: rgba(255, 221, 85, 0.1);
+            --header-gradient-1: rgba(255, 204, 0, 0.1);
+            --header-gradient-2: rgba(68, 204, 68, 0.1);
+            --header-gradient-3: rgba(255, 221, 85, 0.1);
+            --upload-gradient-1: rgba(255, 204, 0, 0.05);
+            --upload-gradient-2: rgba(68, 204, 68, 0.05);
+            --upload-gradient-3: rgba(255, 221, 85, 0.05);
+            --button-gradient-1: rgba(255, 204, 0, 0.4);
+            --button-gradient-2: rgba(68, 204, 68, 0.4);
+            --tab-gradient-1: rgba(255, 204, 0, 0.2);
+            --tab-gradient-2: rgba(68, 204, 68, 0.2);
+            --glow-primary: rgba(255, 204, 0, 0.5);
+            --glow-secondary: rgba(68, 204, 68, 0.5);
+            --glow-tertiary: rgba(255, 221, 85, 0.5);
+            --notification-text: #ffdd55;
+        }
+
+        /* Psycho Theme */
+        body.theme-psycho {
+            --color-primary: #9933ff;
+            --color-secondary: #cc99ff;
+            --color-tertiary: #bb66ff;
+            --color-bg: #0d0512;
+            --gradient-1: rgba(153, 51, 255, 0.15);
+            --gradient-2: rgba(204, 153, 255, 0.15);
+            --gradient-3: rgba(187, 102, 255, 0.1);
+            --header-gradient-1: rgba(153, 51, 255, 0.1);
+            --header-gradient-2: rgba(204, 153, 255, 0.1);
+            --header-gradient-3: rgba(187, 102, 255, 0.1);
+            --upload-gradient-1: rgba(153, 51, 255, 0.05);
+            --upload-gradient-2: rgba(204, 153, 255, 0.05);
+            --upload-gradient-3: rgba(187, 102, 255, 0.05);
+            --button-gradient-1: rgba(153, 51, 255, 0.4);
+            --button-gradient-2: rgba(204, 153, 255, 0.4);
+            --tab-gradient-1: rgba(153, 51, 255, 0.2);
+            --tab-gradient-2: rgba(204, 153, 255, 0.2);
+            --glow-primary: rgba(153, 51, 255, 0.5);
+            --glow-secondary: rgba(204, 153, 255, 0.5);
+            --glow-tertiary: rgba(187, 102, 255, 0.5);
+            --notification-text: #cc99ff;
+        }
+
+        /* Abraxo Theme */
+        body.theme-abraxo {
+            --color-primary: #cc6633;
+            --color-secondary: #ff9966;
+            --color-tertiary: #ee8855;
+            --color-bg: #110805;
+            --gradient-1: rgba(204, 102, 51, 0.15);
+            --gradient-2: rgba(255, 153, 102, 0.15);
+            --gradient-3: rgba(238, 136, 85, 0.1);
+            --header-gradient-1: rgba(204, 102, 51, 0.1);
+            --header-gradient-2: rgba(255, 153, 102, 0.1);
+            --header-gradient-3: rgba(238, 136, 85, 0.1);
+            --upload-gradient-1: rgba(204, 102, 51, 0.05);
+            --upload-gradient-2: rgba(255, 153, 102, 0.05);
+            --upload-gradient-3: rgba(238, 136, 85, 0.05);
+            --button-gradient-1: rgba(204, 102, 51, 0.4);
+            --button-gradient-2: rgba(255, 153, 102, 0.4);
+            --tab-gradient-1: rgba(204, 102, 51, 0.2);
+            --tab-gradient-2: rgba(255, 153, 102, 0.2);
+            --glow-primary: rgba(204, 102, 51, 0.5);
+            --glow-secondary: rgba(255, 153, 102, 0.5);
+            --glow-tertiary: rgba(238, 136, 85, 0.5);
+            --notification-text: #ff9966;
+        }
+
+        /* Sierra Madre Theme */
+        body.theme-sierramadre {
+            --color-primary: #0055ff;
+            --color-secondary: #5599ff;
+            --color-tertiary: #3377ff;
+            --color-bg: #020810;
+            --gradient-1: rgba(0, 85, 255, 0.15);
+            --gradient-2: rgba(85, 153, 255, 0.15);
+            --gradient-3: rgba(51, 119, 255, 0.1);
+            --header-gradient-1: rgba(0, 85, 255, 0.1);
+            --header-gradient-2: rgba(85, 153, 255, 0.1);
+            --header-gradient-3: rgba(51, 119, 255, 0.1);
+            --upload-gradient-1: rgba(0, 85, 255, 0.05);
+            --upload-gradient-2: rgba(85, 153, 255, 0.05);
+            --upload-gradient-3: rgba(51, 119, 255, 0.05);
+            --button-gradient-1: rgba(0, 85, 255, 0.4);
+            --button-gradient-2: rgba(85, 153, 255, 0.4);
+            --tab-gradient-1: rgba(0, 85, 255, 0.2);
+            --tab-gradient-2: rgba(51, 119, 255, 0.2);
+            --glow-primary: rgba(0, 85, 255, 0.5);
+            --glow-secondary: rgba(85, 153, 255, 0.5);
+            --glow-tertiary: rgba(51, 119, 255, 0.5);
+            --notification-text: #5599ff;
+        }
+
+        /* Rad-X Theme */
+        body.theme-radx {
+            --color-primary: #aaff00;
+            --color-secondary: #ddff77;
+            --color-tertiary: #ccff44;
+            --color-bg: #0a1002;
+            --gradient-1: rgba(170, 255, 0, 0.15);
+            --gradient-2: rgba(221, 255, 119, 0.15);
+            --gradient-3: rgba(204, 255, 68, 0.1);
+            --header-gradient-1: rgba(170, 255, 0, 0.1);
+            --header-gradient-2: rgba(221, 255, 119, 0.1);
+            --header-gradient-3: rgba(204, 255, 68, 0.1);
+            --upload-gradient-1: rgba(170, 255, 0, 0.05);
+            --upload-gradient-2: rgba(221, 255, 119, 0.05);
+            --upload-gradient-3: rgba(204, 255, 68, 0.05);
+            --button-gradient-1: rgba(170, 255, 0, 0.4);
+            --button-gradient-2: rgba(221, 255, 119, 0.4);
+            --tab-gradient-1: rgba(170, 255, 0, 0.2);
+            --tab-gradient-2: rgba(221, 255, 119, 0.2);
+            --glow-primary: rgba(170, 255, 0, 0.5);
+            --glow-secondary: rgba(221, 255, 119, 0.5);
+            --glow-tertiary: rgba(204, 255, 68, 0.5);
+            --notification-text: #ddff77;
+        }
+
+        /* Nuka Wild Theme */
+        body.theme-nukawild {
+            --color-primary: #ff6699;
+            --color-secondary: #ffaacc;
+            --color-tertiary: #ff88bb;
+            --color-bg: #150a0f;
+            --gradient-1: rgba(255, 102, 153, 0.15);
+            --gradient-2: rgba(255, 170, 204, 0.15);
+            --gradient-3: rgba(255, 136, 187, 0.1);
+            --header-gradient-1: rgba(255, 102, 153, 0.1);
+            --header-gradient-2: rgba(255, 170, 204, 0.1);
+            --header-gradient-3: rgba(255, 136, 187, 0.1);
+            --upload-gradient-1: rgba(255, 102, 153, 0.05);
+            --upload-gradient-2: rgba(255, 170, 204, 0.05);
+            --upload-gradient-3: rgba(255, 136, 187, 0.05);
+            --button-gradient-1: rgba(255, 102, 153, 0.4);
+            --button-gradient-2: rgba(255, 170, 204, 0.4);
+            --tab-gradient-1: rgba(255, 102, 153, 0.2);
+            --tab-gradient-2: rgba(255, 170, 204, 0.2);
+            --glow-primary: rgba(255, 102, 153, 0.5);
+            --glow-secondary: rgba(255, 170, 204, 0.5);
+            --glow-tertiary: rgba(255, 136, 187, 0.5);
+            --notification-text: #ffaacc;
+        }
+
+        /* Stealth Boy Theme */
+        body.theme-stealthboy {
+            --color-primary: #4400ff;
+            --color-secondary: #8877ff;
+            --color-tertiary: #6644ff;
+            --color-bg: #050210;
+            --gradient-1: rgba(68, 0, 255, 0.15);
+            --gradient-2: rgba(136, 119, 255, 0.15);
+            --gradient-3: rgba(102, 68, 255, 0.1);
+            --header-gradient-1: rgba(68, 0, 255, 0.1);
+            --header-gradient-2: rgba(136, 119, 255, 0.1);
+            --header-gradient-3: rgba(102, 68, 255, 0.1);
+            --upload-gradient-1: rgba(68, 0, 255, 0.05);
+            --upload-gradient-2: rgba(136, 119, 255, 0.05);
+            --upload-gradient-3: rgba(102, 68, 255, 0.05);
+            --button-gradient-1: rgba(68, 0, 255, 0.4);
+            --button-gradient-2: rgba(136, 119, 255, 0.4);
+            --tab-gradient-1: rgba(68, 0, 255, 0.2);
+            --tab-gradient-2: rgba(136, 119, 255, 0.2);
+            --glow-primary: rgba(68, 0, 255, 0.5);
+            --glow-secondary: rgba(136, 119, 255, 0.5);
+            --glow-tertiary: rgba(102, 68, 255, 0.5);
+            --notification-text: #8877ff;
+        }
+
+        /* Jet Theme */
+        body.theme-jet {
+            --color-primary: #ff7755;
+            --color-secondary: #ffaa99;
+            --color-tertiary: #ff9977;
+            --color-bg: #150a08;
+            --gradient-1: rgba(255, 119, 85, 0.15);
+            --gradient-2: rgba(255, 170, 153, 0.15);
+            --gradient-3: rgba(255, 153, 119, 0.1);
+            --header-gradient-1: rgba(255, 119, 85, 0.1);
+            --header-gradient-2: rgba(255, 170, 153, 0.1);
+            --header-gradient-3: rgba(255, 153, 119, 0.1);
+            --upload-gradient-1: rgba(255, 119, 85, 0.05);
+            --upload-gradient-2: rgba(255, 170, 153, 0.05);
+            --upload-gradient-3: rgba(255, 153, 119, 0.05);
+            --button-gradient-1: rgba(255, 119, 85, 0.4);
+            --button-gradient-2: rgba(255, 170, 153, 0.4);
+            --tab-gradient-1: rgba(255, 119, 85, 0.2);
+            --tab-gradient-2: rgba(255, 170, 153, 0.2);
+            --glow-primary: rgba(255, 119, 85, 0.5);
+            --glow-secondary: rgba(255, 170, 153, 0.5);
+            --glow-tertiary: rgba(255, 153, 119, 0.5);
+            --notification-text: #ffaa99;
+        }
+
+        /* Mentats Theme */
+        body.theme-mentats {
+            --color-primary: #00aa99;
+            --color-secondary: #55ddcc;
+            --color-tertiary: #33ccbb;
+            --color-bg: #051210;
+            --gradient-1: rgba(0, 170, 153, 0.15);
+            --gradient-2: rgba(85, 221, 204, 0.15);
+            --gradient-3: rgba(51, 204, 187, 0.1);
+            --header-gradient-1: rgba(0, 170, 153, 0.1);
+            --header-gradient-2: rgba(85, 221, 204, 0.1);
+            --header-gradient-3: rgba(51, 204, 187, 0.1);
+            --upload-gradient-1: rgba(0, 170, 153, 0.05);
+            --upload-gradient-2: rgba(85, 221, 204, 0.05);
+            --upload-gradient-3: rgba(51, 204, 187, 0.05);
+            --button-gradient-1: rgba(0, 170, 153, 0.4);
+            --button-gradient-2: rgba(85, 221, 204, 0.4);
+            --tab-gradient-1: rgba(0, 170, 153, 0.2);
+            --tab-gradient-2: rgba(85, 221, 204, 0.2);
+            --glow-primary: rgba(0, 170, 153, 0.5);
+            --glow-secondary: rgba(85, 221, 204, 0.5);
+            --glow-tertiary: rgba(51, 204, 187, 0.5);
+            --notification-text: #55ddcc;
+        }
+
+        /* Sunset Sarsaparilla Theme */
+        body.theme-sunsetsarsaparilla {
+            --color-primary: #ffaa00;
+            --color-secondary: #ffcc55;
+            --color-tertiary: #ffbb33;
+            --color-bg: #120d02;
+            --gradient-1: rgba(255, 170, 0, 0.15);
+            --gradient-2: rgba(255, 204, 85, 0.15);
+            --gradient-3: rgba(255, 187, 51, 0.1);
+            --header-gradient-1: rgba(255, 170, 0, 0.1);
+            --header-gradient-2: rgba(255, 204, 85, 0.1);
+            --header-gradient-3: rgba(255, 187, 51, 0.1);
+            --upload-gradient-1: rgba(255, 170, 0, 0.05);
+            --upload-gradient-2: rgba(255, 204, 85, 0.05);
+            --upload-gradient-3: rgba(255, 187, 51, 0.05);
+            --button-gradient-1: rgba(255, 170, 0, 0.4);
+            --button-gradient-2: rgba(255, 204, 85, 0.4);
+            --tab-gradient-1: rgba(255, 170, 0, 0.2);
+            --tab-gradient-2: rgba(255, 204, 85, 0.2);
+            --glow-primary: rgba(255, 170, 0, 0.5);
+            --glow-secondary: rgba(255, 204, 85, 0.5);
+            --glow-tertiary: rgba(255, 187, 51, 0.5);
+            --notification-text: #ffcc55;
+        }
+
+        /* Cazador Theme */
+        body.theme-cazador {
+            --color-primary: #ff8800;
+            --color-secondary: #222222;
+            --color-tertiary: #ffaa44;
+            --color-bg: #0a0603;
+            --gradient-1: rgba(255, 136, 0, 0.15);
+            --gradient-2: rgba(34, 34, 34, 0.15);
+            --gradient-3: rgba(255, 170, 68, 0.1);
+            --header-gradient-1: rgba(255, 136, 0, 0.1);
+            --header-gradient-2: rgba(34, 34, 34, 0.1);
+            --header-gradient-3: rgba(255, 170, 68, 0.1);
+            --upload-gradient-1: rgba(255, 136, 0, 0.05);
+            --upload-gradient-2: rgba(34, 34, 34, 0.05);
+            --upload-gradient-3: rgba(255, 170, 68, 0.05);
+            --button-gradient-1: rgba(255, 136, 0, 0.4);
+            --button-gradient-2: rgba(34, 34, 34, 0.4);
+            --tab-gradient-1: rgba(255, 136, 0, 0.2);
+            --tab-gradient-2: rgba(34, 34, 34, 0.2);
+            --glow-primary: rgba(255, 136, 0, 0.5);
+            --glow-secondary: rgba(34, 34, 34, 0.5);
+            --glow-tertiary: rgba(255, 170, 68, 0.5);
+            --notification-text: #ffaa44;
+        }
+
+        /* Buffout Theme */
+        body.theme-buffout {
+            --color-primary: #ffaa77;
+            --color-secondary: #ffddcc;
+            --color-tertiary: #ffcc99;
+            --color-bg: #150d08;
+            --gradient-1: rgba(255, 170, 119, 0.15);
+            --gradient-2: rgba(255, 221, 204, 0.15);
+            --gradient-3: rgba(255, 204, 153, 0.1);
+            --header-gradient-1: rgba(255, 170, 119, 0.1);
+            --header-gradient-2: rgba(255, 221, 204, 0.1);
+            --header-gradient-3: rgba(255, 204, 153, 0.1);
+            --upload-gradient-1: rgba(255, 170, 119, 0.05);
+            --upload-gradient-2: rgba(255, 221, 204, 0.05);
+            --upload-gradient-3: rgba(255, 204, 153, 0.05);
+            --button-gradient-1: rgba(255, 170, 119, 0.4);
+            --button-gradient-2: rgba(255, 221, 204, 0.4);
+            --tab-gradient-1: rgba(255, 170, 119, 0.2);
+            --tab-gradient-2: rgba(255, 221, 204, 0.2);
+            --glow-primary: rgba(255, 170, 119, 0.5);
+            --glow-secondary: rgba(255, 221, 204, 0.5);
+            --glow-tertiary: rgba(255, 204, 153, 0.5);
+            --notification-text: #ffddcc;
+        }
+
+        /* Power Armor Theme */
+        body.theme-powerarmor {
+            --color-primary: #5577aa;
+            --color-secondary: #99bbdd;
+            --color-tertiary: #7799cc;
+            --color-bg: #080d12;
+            --gradient-1: rgba(85, 119, 170, 0.15);
+            --gradient-2: rgba(153, 187, 221, 0.15);
+            --gradient-3: rgba(119, 153, 204, 0.1);
+            --header-gradient-1: rgba(85, 119, 170, 0.1);
+            --header-gradient-2: rgba(153, 187, 221, 0.1);
+            --header-gradient-3: rgba(119, 153, 204, 0.1);
+            --upload-gradient-1: rgba(85, 119, 170, 0.05);
+            --upload-gradient-2: rgba(153, 187, 221, 0.05);
+            --upload-gradient-3: rgba(119, 153, 204, 0.05);
+            --button-gradient-1: rgba(85, 119, 170, 0.4);
+            --button-gradient-2: rgba(153, 187, 221, 0.4);
+            --tab-gradient-1: rgba(85, 119, 170, 0.2);
+            --tab-gradient-2: rgba(153, 187, 221, 0.2);
+            --glow-primary: rgba(85, 119, 170, 0.5);
+            --glow-secondary: rgba(153, 187, 221, 0.5);
+            --glow-tertiary: rgba(119, 153, 204, 0.5);
+            --notification-text: #99bbdd;
+        }
+
+        /* Deathclaw Theme */
+        body.theme-deathclaw {
+            --color-primary: #8b7355;
+            --color-secondary: #d4a574;
+            --color-tertiary: #a68a6a;
+            --color-bg: #0d0a08;
+            --gradient-1: rgba(139, 115, 85, 0.15);
+            --gradient-2: rgba(212, 165, 116, 0.15);
+            --gradient-3: rgba(166, 138, 106, 0.1);
+            --header-gradient-1: rgba(139, 115, 85, 0.1);
+            --header-gradient-2: rgba(212, 165, 116, 0.1);
+            --header-gradient-3: rgba(166, 138, 106, 0.1);
+            --upload-gradient-1: rgba(139, 115, 85, 0.05);
+            --upload-gradient-2: rgba(212, 165, 116, 0.05);
+            --upload-gradient-3: rgba(166, 138, 106, 0.05);
+            --button-gradient-1: rgba(139, 115, 85, 0.4);
+            --button-gradient-2: rgba(212, 165, 116, 0.4);
+            --tab-gradient-1: rgba(139, 115, 85, 0.2);
+            --tab-gradient-2: rgba(212, 165, 116, 0.2);
+            --glow-primary: rgba(139, 115, 85, 0.5);
+            --glow-secondary: rgba(212, 165, 116, 0.5);
+            --glow-tertiary: rgba(166, 138, 106, 0.5);
+            --notification-text: #d4a574;
+        }
+
+        /* Ultracite Theme */
+        body.theme-ultracite {
+            --color-primary: #00ff99;
+            --color-secondary: #66ffcc;
+            --color-tertiary: #33ffaa;
+            --color-bg: #030f0a;
+            --gradient-1: rgba(0, 255, 153, 0.15);
+            --gradient-2: rgba(102, 255, 204, 0.15);
+            --gradient-3: rgba(51, 255, 170, 0.1);
+            --header-gradient-1: rgba(0, 255, 153, 0.1);
+            --header-gradient-2: rgba(102, 255, 204, 0.1);
+            --header-gradient-3: rgba(51, 255, 170, 0.1);
+            --upload-gradient-1: rgba(0, 255, 153, 0.05);
+            --upload-gradient-2: rgba(102, 255, 204, 0.05);
+            --upload-gradient-3: rgba(51, 255, 170, 0.05);
+            --button-gradient-1: rgba(0, 255, 153, 0.4);
+            --button-gradient-2: rgba(102, 255, 204, 0.4);
+            --tab-gradient-1: rgba(0, 255, 153, 0.2);
+            --tab-gradient-2: rgba(102, 255, 204, 0.2);
+            --glow-primary: rgba(0, 255, 153, 0.5);
+            --glow-secondary: rgba(102, 255, 204, 0.5);
+            --glow-tertiary: rgba(51, 255, 170, 0.5);
+            --notification-text: #66ffcc;
+        }
+
+        /* Nuka Quantum Theme */
+        body.theme-nukaquantum {
+            --color-primary: #0099ff;
+            --color-secondary: #66ccff;
+            --color-tertiary: #3399ff;
+            --color-bg: #030a12;
+            --gradient-1: rgba(0, 153, 255, 0.15);
+            --gradient-2: rgba(102, 204, 255, 0.15);
+            --gradient-3: rgba(51, 153, 255, 0.1);
+            --header-gradient-1: rgba(0, 153, 255, 0.1);
+            --header-gradient-2: rgba(102, 204, 255, 0.1);
+            --header-gradient-3: rgba(51, 153, 255, 0.1);
+            --upload-gradient-1: rgba(0, 153, 255, 0.05);
+            --upload-gradient-2: rgba(102, 204, 255, 0.05);
+            --upload-gradient-3: rgba(51, 153, 255, 0.05);
+            --button-gradient-1: rgba(0, 153, 255, 0.4);
+            --button-gradient-2: rgba(102, 204, 255, 0.4);
+            --tab-gradient-1: rgba(0, 153, 255, 0.2);
+            --tab-gradient-2: rgba(102, 204, 255, 0.2);
+            --glow-primary: rgba(0, 153, 255, 0.5);
+            --glow-secondary: rgba(102, 204, 255, 0.5);
+            --glow-tertiary: rgba(51, 153, 255, 0.5);
+            --notification-text: #66ccff;
+        }
+
+        /* Plasma Rifle Theme */
+        body.theme-plasmarifle {
+            --color-primary: #00ff00;
+            --color-secondary: #88ff88;
+            --color-tertiary: #44ff44;
+            --color-bg: #051005;
+            --gradient-1: rgba(0, 255, 0, 0.15);
+            --gradient-2: rgba(136, 255, 136, 0.15);
+            --gradient-3: rgba(68, 255, 68, 0.1);
+            --header-gradient-1: rgba(0, 255, 0, 0.1);
+            --header-gradient-2: rgba(136, 255, 136, 0.1);
+            --header-gradient-3: rgba(68, 255, 68, 0.1);
+            --upload-gradient-1: rgba(0, 255, 0, 0.05);
+            --upload-gradient-2: rgba(136, 255, 136, 0.05);
+            --upload-gradient-3: rgba(68, 255, 68, 0.05);
+            --button-gradient-1: rgba(0, 255, 0, 0.4);
+            --button-gradient-2: rgba(136, 255, 136, 0.4);
+            --tab-gradient-1: rgba(0, 255, 0, 0.2);
+            --tab-gradient-2: rgba(136, 255, 136, 0.2);
+            --glow-primary: rgba(0, 255, 0, 0.5);
+            --glow-secondary: rgba(136, 255, 136, 0.5);
+            --glow-tertiary: rgba(68, 255, 68, 0.5);
+            --notification-text: #88ff88;
+        }
+
+        /* Automatron Theme */
+        body.theme-automatron {
+            --color-primary: #ff6600;
+            --color-secondary: #ffaa00;
+            --color-tertiary: #ff8833;
+            --color-bg: #120803;
+            --gradient-1: rgba(255, 102, 0, 0.15);
+            --gradient-2: rgba(255, 170, 0, 0.15);
+            --gradient-3: rgba(255, 136, 51, 0.1);
+            --header-gradient-1: rgba(255, 102, 0, 0.1);
+            --header-gradient-2: rgba(255, 170, 0, 0.1);
+            --header-gradient-3: rgba(255, 136, 51, 0.1);
+            --upload-gradient-1: rgba(255, 102, 0, 0.05);
+            --upload-gradient-2: rgba(255, 170, 0, 0.05);
+            --upload-gradient-3: rgba(255, 136, 51, 0.05);
+            --button-gradient-1: rgba(255, 102, 0, 0.4);
+            --button-gradient-2: rgba(255, 170, 0, 0.4);
+            --tab-gradient-1: rgba(255, 102, 0, 0.2);
+            --tab-gradient-2: rgba(255, 170, 0, 0.2);
+            --glow-primary: rgba(255, 102, 0, 0.5);
+            --glow-secondary: rgba(255, 170, 0, 0.5);
+            --glow-tertiary: rgba(255, 136, 51, 0.5);
+            --notification-text: #ffaa00;
+        }
+
+        /* Far Harbor Theme */
+        body.theme-farharbor {
+            --color-primary: #335566;
+            --color-secondary: #6699aa;
+            --color-tertiary: #4d7788;
+            --color-bg: #050a0f;
+            --gradient-1: rgba(51, 85, 102, 0.15);
+            --gradient-2: rgba(102, 153, 170, 0.15);
+            --gradient-3: rgba(77, 119, 136, 0.1);
+            --header-gradient-1: rgba(51, 85, 102, 0.1);
+            --header-gradient-2: rgba(102, 153, 170, 0.1);
+            --header-gradient-3: rgba(77, 119, 136, 0.1);
+            --upload-gradient-1: rgba(51, 85, 102, 0.05);
+            --upload-gradient-2: rgba(102, 153, 170, 0.05);
+            --upload-gradient-3: rgba(77, 119, 136, 0.05);
+            --button-gradient-1: rgba(51, 85, 102, 0.4);
+            --button-gradient-2: rgba(102, 153, 170, 0.4);
+            --tab-gradient-1: rgba(51, 85, 102, 0.2);
+            --tab-gradient-2: rgba(102, 153, 170, 0.2);
+            --glow-primary: rgba(51, 85, 102, 0.5);
+            --glow-secondary: rgba(102, 153, 170, 0.5);
+            --glow-tertiary: rgba(77, 119, 136, 0.5);
+            --notification-text: #6699aa;
+        }
+
+        /* Nuka Orange Theme */
+        body.theme-nukaorange {
+            --color-primary: #ff9900;
+            --color-secondary: #ffcc66;
+            --color-tertiary: #ffaa33;
+            --color-bg: #120a02;
+            --gradient-1: rgba(255, 153, 0, 0.15);
+            --gradient-2: rgba(255, 204, 102, 0.15);
+            --gradient-3: rgba(255, 170, 51, 0.1);
+            --header-gradient-1: rgba(255, 153, 0, 0.1);
+            --header-gradient-2: rgba(255, 204, 102, 0.1);
+            --header-gradient-3: rgba(255, 170, 51, 0.1);
+            --upload-gradient-1: rgba(255, 153, 0, 0.05);
+            --upload-gradient-2: rgba(255, 204, 102, 0.05);
+            --upload-gradient-3: rgba(255, 170, 51, 0.05);
+            --button-gradient-1: rgba(255, 153, 0, 0.4);
+            --button-gradient-2: rgba(255, 204, 102, 0.4);
+            --tab-gradient-1: rgba(255, 153, 0, 0.2);
+            --tab-gradient-2: rgba(255, 204, 102, 0.2);
+            --glow-primary: rgba(255, 153, 0, 0.5);
+            --glow-secondary: rgba(255, 204, 102, 0.5);
+            --glow-tertiary: rgba(255, 170, 51, 0.5);
+            --notification-text: #ffcc66;
+        }
+
+        /* Gatling Laser Theme */
+        body.theme-gatlingleser {
+            --color-primary: #ff0000;
+            --color-secondary: #ff6666;
+            --color-tertiary: #ff3333;
+            --color-bg: #100202;
+            --gradient-1: rgba(255, 0, 0, 0.15);
+            --gradient-2: rgba(255, 102, 102, 0.15);
+            --gradient-3: rgba(255, 51, 51, 0.1);
+            --header-gradient-1: rgba(255, 0, 0, 0.1);
+            --header-gradient-2: rgba(255, 102, 102, 0.1);
+            --header-gradient-3: rgba(255, 51, 51, 0.1);
+            --upload-gradient-1: rgba(255, 0, 0, 0.05);
+            --upload-gradient-2: rgba(255, 102, 102, 0.05);
+            --upload-gradient-3: rgba(255, 51, 51, 0.05);
+            --button-gradient-1: rgba(255, 0, 0, 0.4);
+            --button-gradient-2: rgba(255, 102, 102, 0.4);
+            --tab-gradient-1: rgba(255, 0, 0, 0.2);
+            --tab-gradient-2: rgba(255, 102, 102, 0.2);
+            --glow-primary: rgba(255, 0, 0, 0.5);
+            --glow-secondary: rgba(255, 102, 102, 0.5);
+            --glow-tertiary: rgba(255, 51, 51, 0.5);
+            --notification-text: #ff6666;
+        }
+
+        /* Super Mutant Theme */
+        body.theme-supermutant {
+            --color-primary: #99cc00;
+            --color-secondary: #ccff66;
+            --color-tertiary: #aadd33;
+            --color-bg: #0a0f02;
+            --gradient-1: rgba(153, 204, 0, 0.15);
+            --gradient-2: rgba(204, 255, 102, 0.15);
+            --gradient-3: rgba(170, 221, 51, 0.1);
+            --header-gradient-1: rgba(153, 204, 0, 0.1);
+            --header-gradient-2: rgba(204, 255, 102, 0.1);
+            --header-gradient-3: rgba(170, 221, 51, 0.1);
+            --upload-gradient-1: rgba(153, 204, 0, 0.05);
+            --upload-gradient-2: rgba(204, 255, 102, 0.05);
+            --upload-gradient-3: rgba(170, 221, 51, 0.05);
+            --button-gradient-1: rgba(153, 204, 0, 0.4);
+            --button-gradient-2: rgba(204, 255, 102, 0.4);
+            --tab-gradient-1: rgba(153, 204, 0, 0.2);
+            --tab-gradient-2: rgba(204, 255, 102, 0.2);
+            --glow-primary: rgba(153, 204, 0, 0.5);
+            --glow-secondary: rgba(204, 255, 102, 0.5);
+            --glow-tertiary: rgba(170, 221, 51, 0.5);
+            --notification-text: #ccff66;
+        }
+
+        /* Alien Blaster Theme */
+        body.theme-alienblaster {
+            --color-primary: #00ccff;
+            --color-secondary: #66eeff;
+            --color-tertiary: #33ddff;
+            --color-bg: #020c12;
+            --gradient-1: rgba(0, 204, 255, 0.15);
+            --gradient-2: rgba(102, 238, 255, 0.15);
+            --gradient-3: rgba(51, 221, 255, 0.1);
+            --header-gradient-1: rgba(0, 204, 255, 0.1);
+            --header-gradient-2: rgba(102, 238, 255, 0.1);
+            --header-gradient-3: rgba(51, 221, 255, 0.1);
+            --upload-gradient-1: rgba(0, 204, 255, 0.05);
+            --upload-gradient-2: rgba(102, 238, 255, 0.05);
+            --upload-gradient-3: rgba(51, 221, 255, 0.05);
+            --button-gradient-1: rgba(0, 204, 255, 0.4);
+            --button-gradient-2: rgba(102, 238, 255, 0.4);
+            --tab-gradient-1: rgba(0, 204, 255, 0.2);
+            --tab-gradient-2: rgba(102, 238, 255, 0.2);
+            --glow-primary: rgba(0, 204, 255, 0.5);
+            --glow-secondary: rgba(102, 238, 255, 0.5);
+            --glow-tertiary: rgba(51, 221, 255, 0.5);
+            --notification-text: #66eeff;
+        }
+
+        /* Minutemen Theme */
+        body.theme-minutemen {
+            --color-primary: #2244aa;
+            --color-secondary: #5577dd;
+            --color-tertiary: #3355cc;
+            --color-bg: #020510;
+            --gradient-1: rgba(34, 68, 170, 0.15);
+            --gradient-2: rgba(85, 119, 221, 0.15);
+            --gradient-3: rgba(51, 85, 204, 0.1);
+            --header-gradient-1: rgba(34, 68, 170, 0.1);
+            --header-gradient-2: rgba(85, 119, 221, 0.1);
+            --header-gradient-3: rgba(51, 85, 204, 0.1);
+            --upload-gradient-1: rgba(34, 68, 170, 0.05);
+            --upload-gradient-2: rgba(85, 119, 221, 0.05);
+            --upload-gradient-3: rgba(51, 85, 204, 0.05);
+            --button-gradient-1: rgba(34, 68, 170, 0.4);
+            --button-gradient-2: rgba(85, 119, 221, 0.4);
+            --tab-gradient-1: rgba(34, 68, 170, 0.2);
+            --tab-gradient-2: rgba(85, 119, 221, 0.2);
+            --glow-primary: rgba(34, 68, 170, 0.5);
+            --glow-secondary: rgba(85, 119, 221, 0.5);
+            --glow-tertiary: rgba(51, 85, 204, 0.5);
+            --notification-text: #5577dd;
+        }
+
+        /* Fusion Core Theme */
+        body.theme-fusioncore {
+            --color-primary: #ffee00;
+            --color-secondary: #fff888;
+            --color-tertiary: #fff444;
+            --color-bg: #121002;
+            --gradient-1: rgba(255, 238, 0, 0.15);
+            --gradient-2: rgba(255, 248, 136, 0.15);
+            --gradient-3: rgba(255, 244, 68, 0.1);
+            --header-gradient-1: rgba(255, 238, 0, 0.1);
+            --header-gradient-2: rgba(255, 248, 136, 0.1);
+            --header-gradient-3: rgba(255, 244, 68, 0.1);
+            --upload-gradient-1: rgba(255, 238, 0, 0.05);
+            --upload-gradient-2: rgba(255, 248, 136, 0.05);
+            --upload-gradient-3: rgba(255, 244, 68, 0.05);
+            --button-gradient-1: rgba(255, 238, 0, 0.4);
+            --button-gradient-2: rgba(255, 248, 136, 0.4);
+            --tab-gradient-1: rgba(255, 238, 0, 0.2);
+            --tab-gradient-2: rgba(255, 248, 136, 0.2);
+            --glow-primary: rgba(255, 238, 0, 0.5);
+            --glow-secondary: rgba(255, 248, 136, 0.5);
+            --glow-tertiary: rgba(255, 244, 68, 0.5);
+            --notification-text: #fff888;
+        }
+
+        /* Nuka Dark Theme */
+        body.theme-nukadark {
+            --color-primary: #4d1a1a;
+            --color-secondary: #993333;
+            --color-tertiary: #662222;
+            --color-bg: #0f0303;
+            --gradient-1: rgba(77, 26, 26, 0.15);
+            --gradient-2: rgba(153, 51, 51, 0.15);
+            --gradient-3: rgba(102, 34, 34, 0.1);
+            --header-gradient-1: rgba(77, 26, 26, 0.1);
+            --header-gradient-2: rgba(153, 51, 51, 0.1);
+            --header-gradient-3: rgba(102, 34, 34, 0.1);
+            --upload-gradient-1: rgba(77, 26, 26, 0.05);
+            --upload-gradient-2: rgba(153, 51, 51, 0.05);
+            --upload-gradient-3: rgba(102, 34, 34, 0.05);
+            --button-gradient-1: rgba(77, 26, 26, 0.4);
+            --button-gradient-2: rgba(153, 51, 51, 0.4);
+            --tab-gradient-1: rgba(77, 26, 26, 0.2);
+            --tab-gradient-2: rgba(153, 51, 51, 0.2);
+            --glow-primary: rgba(77, 26, 26, 0.5);
+            --glow-secondary: rgba(153, 51, 51, 0.5);
+            --glow-tertiary: rgba(102, 34, 34, 0.5);
+            --notification-text: #cc6666;
+        }
+
+        /* Children of Atom Theme */
+        body.theme-childrenofatom {
+            --color-primary: #ff00ff;
+            --color-secondary: #ff66ff;
+            --color-tertiary: #ff33ff;
+            --color-bg: #120012;
+            --gradient-1: rgba(255, 0, 255, 0.15);
+            --gradient-2: rgba(255, 102, 255, 0.15);
+            --gradient-3: rgba(255, 51, 255, 0.1);
+            --header-gradient-1: rgba(255, 0, 255, 0.1);
+            --header-gradient-2: rgba(255, 102, 255, 0.1);
+            --header-gradient-3: rgba(255, 51, 255, 0.1);
+            --upload-gradient-1: rgba(255, 0, 255, 0.05);
+            --upload-gradient-2: rgba(255, 102, 255, 0.05);
+            --upload-gradient-3: rgba(255, 51, 255, 0.05);
+            --button-gradient-1: rgba(255, 0, 255, 0.4);
+            --button-gradient-2: rgba(255, 102, 255, 0.4);
+            --tab-gradient-1: rgba(255, 0, 255, 0.2);
+            --tab-gradient-2: rgba(255, 102, 255, 0.2);
+            --glow-primary: rgba(255, 0, 255, 0.5);
+            --glow-secondary: rgba(255, 102, 255, 0.5);
+            --glow-tertiary: rgba(255, 51, 255, 0.5);
+            --notification-text: #ff66ff;
+        }
+
+        @keyframes rgb-border {
+            0% { border-color: var(--color-primary); }
+            33% { border-color: var(--color-secondary); }
+            66% { border-color: var(--color-tertiary); }
+            100% { border-color: var(--color-primary); }
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--color-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+
+        .vault-editor {
+            min-height: 100vh;
+            background: 
+                radial-gradient(ellipse at top left, var(--gradient-1), transparent 50%),
+                radial-gradient(ellipse at bottom right, var(--gradient-2), transparent 50%),
+                radial-gradient(ellipse at center, var(--gradient-3), transparent 70%),
+                var(--color-bg);
+            animation: gradient-shift 15s ease infinite;
+        }
+
+        .header {
+            background: linear-gradient(135deg, 
+                var(--header-gradient-1) 0%, 
+                var(--header-gradient-2) 50%,
+                var(--header-gradient-3) 100%);
+            background-size: 200% 200%;
+            border-bottom: 2px solid;
+            animation: gradient-shift 8s ease infinite, rgb-border 4s linear infinite;
+            padding: 3rem 2rem;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            
+            box-shadow: 0 0 20px var(--glow-primary);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 300%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s linear infinite;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .title {
+            font-family: 'Pacifico', cursive;
+            font-size: 7rem;
+            font-weight: 400;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-tertiary), var(--color-primary), var(--color-secondary), var(--color-tertiary));
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 4s linear infinite;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px var(--glow-primary);
+            filter: drop-shadow(0 0 20px var(--glow-secondary));
+        }
+
+        .subtitle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .subtitle {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.5rem;
+            font-weight: 400;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-tertiary), var(--color-primary), var(--color-secondary), var(--color-tertiary));
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 4s linear infinite;
+            letter-spacing: 0.03em;
+            text-shadow: 0 0 20px var(--glow-primary);
+            filter: drop-shadow(0 0 15px var(--glow-secondary));
+            white-space: nowrap;
+        }
+
+        .credit-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            font-weight: 400;
+            margin-top: 0.5rem;
+            margin-bottom: 0.75rem;
+            font-style: italic;
+            letter-spacing: 0.05em;
+        }
+
+        .info-icon {
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            min-height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 400;
+            font-size: 17px;
+            border: 2px solid var(--color-secondary);
+            flex-shrink: 0;
+            padding: 0;
+            margin-bottom: 2px;
+        }
+
+        .info-icon:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px var(--glow-secondary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+            
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-panel);
+            border: 2px solid;
+            animation: rgb-border 4s linear infinite;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            margin: 20px;
+            
+            position: relative;
+            box-shadow: 0 0 20px var(--glow-secondary);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--button-gradient-1);
+            border: 2px solid var(--color-primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--color-primary);
+            transform: rotate(90deg);
+        }
+
+        .about-content {
+            color: #ffffff;
+            line-height: 1.8;
+        }
+
+        .about-content p {
+            margin-bottom: 1.5rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .about-content h3 {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--color-secondary), var(--color-tertiary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .about-content a {
+            color: var(--color-secondary);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0, 255, 159, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .about-content a:hover {
+            color: var(--color-tertiary);
+            border-bottom-color: var(--color-tertiary);
+        }
+
+        .about-content ul {
+            list-style: none;
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-content li {
+            margin-bottom: 0.5rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .about-content li::before {
+            content: "▹ ";
+            color: var(--color-secondary);
+            font-weight: 700;
+            margin-left: -1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        .copyright-notice {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .upload-zone {
+            background: linear-gradient(135deg, 
+                var(--upload-gradient-1),
+                var(--upload-gradient-2),
+                var(--upload-gradient-3)
+            );
+            background-size: 200% 200%;
+            border: 2px solid;
+            animation: gradient-shift 6s ease infinite, rgb-border 4s linear infinite;
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            
+            box-shadow: 0 0 20px var(--glow-tertiary);
+        }
+
+        .upload-zone:hover { transform: scale(1.02); }
+
+        .upload-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            color: var(--color-tertiary);
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .notification {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(10, 15, 30, 0.95);
+            border: 2px solid;
+            border-radius: 12px;
+            padding: 1.2rem 1.8rem;
+            z-index: 1000;
+            animation: slideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            
+            font-weight: 600;
+        }
+
+        .notification.success { border-color: var(--color-secondary); color: var(--notification-text); box-shadow: 0 0 20px var(--glow-secondary); }
+        .notification.error { border-color: var(--color-primary); color: var(--notification-text); box-shadow: 0 0 20px var(--glow-primary); }
+        .hidden { display: none; }
+
+        .vault-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .vault-stat-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            
+            overflow: hidden;
+        }
+
+        .vault-stat-card:hover {
+            border-color: var(--color-secondary);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px var(--upload-gradient-3);
+        }
+
+        .vault-stat-value {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary), var(--color-tertiary));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s linear infinite;
+            filter: drop-shadow(0 0 10px var(--upload-gradient-3));
+            word-break: break-all;
+        }
+
+        .vault-stat-label {
+            font-size: 0.85rem;
+            color: var(--color-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: rgba(10, 15, 30, 0.6);
+            border: 2px solid var(--color-border);
+            color: var(--color-tertiary);
+            padding: 1rem 2rem;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            border-radius: 8px;
+            
+        }
+
+        .tab:hover { 
+            border-color: var(--color-secondary); 
+            color: var(--color-secondary); 
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--tab-gradient-1), var(--tab-gradient-2));
+            border: 2px solid;
+            animation: rgb-border 4s linear infinite;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px var(--glow-primary);
+        }
+
+        .content-panel {
+            background: var(--color-panel);
+            border: 2px solid;
+            animation: rgb-border 4s linear infinite;
+            border-radius: 16px;
+            padding: 2rem;
+            
+            box-shadow: 0 0 20px var(--glow-secondary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-field { display: flex; flex-direction: column; gap: 0.5rem; }
+
+        .field-label {
+            font-size: 0.9rem;
+            color: var(--color-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        input[type="number"], input[type="text"], select {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--color-border);
+            color: #ffffff;
+            padding: 0.9rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--color-secondary);
+            box-shadow: 0 0 20px rgba(0, 255, 159, 0.3);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--tab-gradient-2), var(--upload-gradient-3));
+            border: 2px solid var(--color-tertiary);
+            color: #ffffff;
+            padding: 1rem 2rem;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            border-radius: 8px;
+            box-shadow: 0 0 10px var(--glow-tertiary);
+            
+            margin-right: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px var(--tab-gradient-2), 0 0 30px var(--upload-gradient-3);
+            border-color: var(--color-secondary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2));
+            border: 2px solid;
+            animation: rgb-border 4s linear infinite;
+            box-shadow: 0 0 15px var(--glow-primary);
+        }
+
+        .section-title {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.05em;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .dweller-list {
+            display: grid;
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .dweller-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            
+        }
+
+        .dweller-card:hover {
+            border-color: var(--color-secondary);
+            background: var(--upload-gradient-3);
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 5px 20px var(--upload-gradient-3);
+        }
+
+        .dweller-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .dweller-name {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dweller-level {
+            background: var(--tab-gradient-2);
+            border: 1px solid var(--color-tertiary);
+            color: var(--color-tertiary);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .special-stats {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .stat-box {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--color-border);
+        }
+
+        .stat-name {
+            color: var(--color-tertiary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-val {
+            color: var(--color-secondary);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .theme-selector {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--color-border);
+        }
+
+        .theme-label {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .theme-dropdown {
+            width: 100%;
+            max-width: 300px;
+            padding: 0.75rem 1rem;
+            background: rgba(10, 15, 30, 0.8);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-secondary);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            
+        }
+
+        .theme-dropdown:hover {
+            border-color: var(--color-secondary);
+            box-shadow: 0 0 15px var(--upload-gradient-3);
+        }
+
+        .theme-dropdown:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 20px var(--button-gradient-1);
+        }
+
+        .theme-dropdown option {
+            background: #0a0f1e;
+            color: #ffffff;
+            padding: 0.5rem;
+        }
+
+        .copyright-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            
+            text-align: center;
+        }
+
+        .copyright-title {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .copyright-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-section {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            
+            text-align: center;
+        }
+
+        .contact-title {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .contact-email {
+            display: inline-block;
+            color: var(--color-secondary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--color-secondary);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .contact-email:hover {
+            background: var(--button-gradient-2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--glow-secondary);
+        }
+
+        .contact-email:active {
+            transform: translateY(0px);
+            box-shadow: 0 2px 8px var(--glow-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 3.5rem; }
+            .vault-stat-value { font-size: 1.5rem; }
+            .special-stats { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="vault-editor">
+        <div class="header">
+            <div class="header-content">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 0.5rem;">
+                    <h1 class="title" onclick="handleTitleClick()" style="cursor: pointer; user-select: none; margin-bottom: 0;">KSav</h1>
+                    <div class="info-icon" onclick="openModal()">ⓘ</div>
+                </div>
+                <div class="subtitle-container" style="justify-content: center;">
+                    <div class="subtitle">Fallout Shelter Save Editor</div>
+                </div>
+                <div class="credit-text">Created with Love and Care by I Went Kimbo ❤️</div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div id="notification" class="notification hidden"></div>
+
+            <div id="upload-section">
+                <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+                    <div class="upload-text">Drop your vault save file here</div>
+                    <div class="upload-hint">or click to browse (Vault1.sav, Vault2.sav, etc.)</div>
+                    <input type="file" id="file-input" accept=".sav" style="display: none;">
+                </div>
+
+                <div class="copyright-section">
+                    <div class="copyright-title">Copyright & Legal Notice</div>
+                    <div class="copyright-text">
+                        KSav © 2026. Licensed under AGPL-3.0.
+                    </div>
+                    <div class="copyright-text">
+                        Fallout Shelter is a trademark of Bethesda Softworks LLC. This editor is not affiliated with, endorsed by, or sponsored by Bethesda Softworks LLC.
+                    </div>
+                    <div class="copyright-text">
+                        Use at your own risk. Always backup your save files before editing.
+                    </div>
+                </div>
+
+                <div class="contact-section">
+                    <div class="contact-title">Contact</div>
+                    <button class="contact-email" onclick="copyEmailToClipboard()"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="226971435462475a4741510c414d4f">[email&#160;protected]</a></button>
+                </div>
+            </div>
+
+            <div id="editor-section" class="hidden">
+                <div class="vault-stats">
+                    <div class="vault-stat-card">
+                        <div class="vault-stat-value" id="vault-number">---</div>
+                        <div class="vault-stat-label">Vault Number</div>
+                    </div>
+                    <div class="vault-stat-card">
+                        <div class="vault-stat-value" id="dweller-count">0</div>
+                        <div class="vault-stat-label">Dwellers</div>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('vault', event)">Vault</button>
+                    <button class="tab" onclick="switchTab('resources', event)">Resources</button>
+                    <button class="tab" onclick="switchTab('dwellers', event)">Dwellers</button>
+                    <button class="tab" onclick="switchTab('wastelandd', event)">Wasteland Dwellers</button>
+                    <button class="tab" onclick="switchTab('wastelandh', event)">Wasteland Robots</button>
+                    <button class="tab" onclick="switchTab('other', event)">Other</button>
+                    <button class="tab" onclick="switchTab('quick', event)">Quick Actions</button>
+                </div>
+
+                <div class="content-panel">
+                    <div id="vault-tab" class="tab-content active">
+                        <h2 class="section-title">Vault Information</h2>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="field-label">Vault Number</label>
+                                <input type="number" id="vault-name-input" min="1" max="999">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Vault Mode</label>
+                                <select id="vault-mode-input">
+                                    <option value="0">Normal</option>
+                                    <option value="1">Survival</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="resources-tab" class="tab-content">
+                        <h2 class="section-title">Resources & Items</h2>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="field-label">Caps</label>
+                                <input type="number" id="caps-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Nuka Cola Quantum</label>
+                                <input type="number" id="quantum-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Stimpaks</label>
+                                <input type="number" id="stimpack-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">RadAway</label>
+                                <input type="number" id="radaway-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Food</label>
+                                <input type="number" id="food-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Energy</label>
+                                <input type="number" id="energy-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Water</label>
+                                <input type="number" id="water-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Lunchboxes</label>
+                                <input type="number" id="lunchbox-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Mr. Handies</label>
+                                <input type="number" id="handies-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Pet Carriers</label>
+                                <input type="number" id="petcarrier-input" min="0">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Starter Packs</label>
+                                <input type="number" id="starterpack-input" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="dwellers-tab" class="tab-content">
+                        <h2 class="section-title">Dwellers (<span id="dweller-count-title">0</span>)</h2>
+                        <div id="dweller-list" class="dweller-list"></div>
+                    </div>
+
+                    <div id="wastelandd-tab" class="tab-content">
+                        <h2 class="section-title">Wasteland Dwellers (<span id="wasteland-dweller-count">0</span>)</h2>
+                        <p style="color: var(--color-tertiary); margin-bottom: 1.5rem; opacity: 0.8;">
+                            Manage dwellers currently exploring the wasteland
+                        </p>
+                        <div id="wasteland-dweller-list" class="dweller-list"></div>
+                    </div>
+
+                    <div id="wastelandh-tab" class="tab-content">
+                        <h2 class="section-title">Wasteland Robots (<span id="wasteland-robot-count">0</span>)</h2>
+                        <p style="color: var(--color-tertiary); margin-bottom: 1.5rem; opacity: 0.8;">
+                            Manage Mr. Handy units exploring the wasteland
+                        </p>
+                        <div id="wasteland-robot-list" class="dweller-list"></div>
+                    </div>
+
+                    <div id="other-tab" class="tab-content">
+                        <h2 class="section-title">Others</h2>
+                        
+                        <!-- Mr. Handy Section -->
+                        <div class="content-panel" style="margin-bottom: 2rem;">
+                            <h3 style="color: var(--color-primary); margin-bottom: 1rem; font-size: 1.5rem;">Mr. Handy Units (<span id="handy-count">0</span>)</h3>
+                            <p style="color: var(--color-tertiary); margin-bottom: 1.5rem; opacity: 0.8;">
+                                Manage your Mr. Handy robots in the vault
+                            </p>
+                            <div id="handy-list" class="dweller-list"></div>
+                        </div>
+                        
+                        <!-- Pets Section -->
+                        <div class="content-panel">
+                            <h3 style="color: var(--color-primary); margin-bottom: 1rem; font-size: 1.5rem;">Pets (<span id="pets-count">0</span>)</h3>
+                            <p style="color: var(--color-tertiary); margin-bottom: 1.5rem; opacity: 0.8;">
+                                Manage your vault's pets and companions
+                            </p>
+                            <div id="pets-list" class="dweller-list"></div>
+                        </div>
+                    </div>
+
+                    <div id="quick-tab" class="tab-content">
+                        <h2 class="section-title">Quick Actions</h2>
+                        <p style="color: var(--color-tertiary); margin-bottom: 1.5rem; opacity: 0.8;">
+                            Apply bulk changes to your vault with a single click
+                        </p>
+                        <button class="btn btn-primary" onclick="maxAllDwellerStats()">Max All Dweller Stats</button>
+                        <button class="btn" onclick="maxAllResources()">Max All Resources</button>
+                        <button class="btn" onclick="healAllDwellers()">Heal All Dwellers</button>
+                        <button class="btn" onclick="maxHappiness()">Max All Happiness</button>
+                        <button class="btn" onclick="removeRocks()">Remove All Rocks</button>
+                        <button class="btn" onclick="unlockAllRooms()">Unlock All Rooms</button>
+                        <button class="btn" onclick="unlockAllRecipes()">Unlock All Recipes</button>
+                        <button class="btn" onclick="clearEmergencies()">Clear All Emergencies</button>
+                        <button class="btn" onclick="acceptWaitingDwellers()">Accept Waiting Dwellers</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="downloadSave()">Download Modified Save</button>
+                    <button class="btn" onclick="resetEditor()">Load Different Save</button>
+                </div>
+
+                <div class="theme-selector">
+                    <div class="theme-label">Themes</div>
+                    <select class="theme-dropdown" id="theme-selector" onchange="setTheme(this.value)">
+                        <option value="rgb">RGB</option>
+                        <option value="vaulttec">Vault-Tec</option>
+                        <option value="nukacola">Nuka Cola</option>
+                        <option value="wasteland">Wasteland</option>
+                        <option value="medx">Med-X</option>
+                        <option value="brotherhood">Brotherhood</option>
+                        <option value="institute">Institute</option>
+                        <option value="railroad">Railroad</option>
+                        <option value="enclave">Enclave</option>
+                        <option value="sunset">Sunset</option>
+                        <option value="x01">X-01</option>
+                        <option value="vim">Vim!</option>
+                        <option value="glowingsea">Glowing Sea</option>
+                        <option value="synth">Synth</option>
+                        <option value="prewargold">Pre-War Gold</option>
+                        <option value="mrhandy">Mr. Handy</option>
+                        <option value="bloodpack">Blood Pack</option>
+                        <option value="lucky38">Lucky 38</option>
+                        <option value="psycho">Psycho</option>
+                        <option value="abraxo">Abraxo</option>
+                        <option value="sierramadre">Sierra Madre</option>
+                        <option value="radx">Rad-X</option>
+                        <option value="nukawild">Nuka Wild</option>
+                        <option value="stealthboy">Stealth Boy</option>
+                        <option value="jet">Jet</option>
+                        <option value="mentats">Mentats</option>
+                        <option value="sunsetsarsaparilla">Sunset Sarsaparilla</option>
+                        <option value="cazador">Cazador</option>
+                        <option value="buffout">Buffout</option>
+                        <option value="powerarmor">Power Armor</option>
+                        <option value="deathclaw">Deathclaw</option>
+                        <option value="ultracite">Ultracite</option>
+                        <option value="nukaquantum">Nuka Quantum</option>
+                        <option value="plasmarifle">Plasma Rifle</option>
+                        <option value="automatron">Automatron</option>
+                        <option value="farharbor">Far Harbor</option>
+                        <option value="nukaorange">Nuka Orange</option>
+                        <option value="gatlingleser">Gatling Laser</option>
+                        <option value="supermutant">Super Mutant</option>
+                        <option value="alienblaster">Alien Blaster</option>
+                        <option value="minutemen">Minutemen</option>
+                        <option value="fusioncore">Fusion Core</option>
+                        <option value="nukadark">Nuka Dark</option>
+                        <option value="childrenofatom">Children of Atom</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dweller Edit Modal -->
+    <div id="dweller-modal" class="modal">
+        <div class="modal-content" style="max-width: 500px; padding: 1.5rem;">
+            <div class="modal-close" onclick="closeDwellerModal()">×</div>
+            <h2 class="section-title" id="dweller-modal-title" style="font-size: 1.5rem; margin-bottom: 1rem;">Edit Dweller</h2>
+            <div class="modal-body" id="dweller-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="about-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal()">×</div>
+            <h2 class="section-title">About KSav</h2>
+            <div class="about-content">
+                <p>
+                    <strong>KSav</strong> is a web-based save file editor for Fallout Shelter, designed to give you complete control over your vault.
+                </p>
+
+                <h3>Development</h3>
+                <p>
+                    Created in <strong>January 2026</strong> using open source code from GitHub.
+                </p>
+
+                <h3>Hosting & Security</h3>
+                <p>
+                    This website is <strong>based in New Zealand and Australia</strong> and is protected by <strong>Cloudflare Security</strong> and <strong>Anti-DDoS protections</strong> to ensure a safe and reliable experience for all users.
+                </p>
+
+                <h3>Open Source Attribution</h3>
+                <ul>
+                    <li><a href="https://github.com/rakion99/shelter-editor" target="_blank">rakion99/shelter-editor</a></li>
+                    <li><a href="https://github.com/MobileSam/shelter-editor" target="_blank">MobileSam/shelter-editor</a></li>
+                </ul>
+
+                <h3>Contact & Feedback</h3>
+                <p>
+                    Have feedback, found a bug, or want to suggest a feature? We'd love to hear from you!
+                </p>
+                <p>
+                    <strong>Email:</strong> <a href="/cdn-cgi/l/email-protection#84cfd7e5f2c4e1fce1e7f7aae7ebe9"><span class="__cf_email__" data-cfemail="0a41596b7c4a6f726f697924696567">[email&#160;protected]</span></a>
+                </p>
+                <p style="font-size: 0.9rem; opacity: 0.8;">
+                    Please include details about your issue or suggestion, and what browser/device you're using if reporting a bug.
+                </p>
+
+                <div class="copyright-notice">
+                    <strong>Copyright & Legal Notice</strong><br><br>
+                    
+                    KSav © 2026. Licensed under AGPL-3.0.<br><br>
+                    
+                    Fallout Shelter is a trademark of Bethesda Softworks LLC. This editor is not affiliated with, endorsed by, or sponsored by Bethesda Softworks LLC.<br><br>
+                    
+                    Use at your own risk. Always backup your save files before editing.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Credit -->
+    <footer style="text-align: center; padding: 2rem 1rem; background: rgba(0,0,0,0.3); border-top: 2px solid var(--color-border); margin-top: 3rem;">
+        <p style="color: var(--color-secondary); font-family: 'Exo 2', sans-serif; font-size: 1rem; margin: 0;">
+            Created with ❤️ by <strong style="color: var(--color-primary);">I Went Kimbo</strong>
+        </p>
+        <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-top: 0.5rem;">
+            KSav © 2026 | Based in New Zealand 🇳🇿 & Australia 🇦🇺
+        </p>
+    </footer>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        let saveData = null;
+        let titleClickCount = 0;
+
+        function handleTitleClick() {
+            titleClickCount++;
+            if (titleClickCount >= 10) {
+                window.location.href = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+            }
+        }
+
+        const AES_KEY = CryptoJS.enc.Hex.parse('A7CA9F3366D892C2F0BEF417341CA971B69AE9F7BACCCFFCF43C62D1D7D021F9');
+        const AES_IV = CryptoJS.enc.Hex.parse('7475383967656a693334307438397532');
+
+        function openModal() {
+            document.getElementById('about-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('about-modal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('about-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'about-modal') {
+                closeModal();
+            }
+        });
+
+        function copyEmailToClipboard() {
+            const email = 'KSav@execs.com';
+            navigator.clipboard.writeText(email).then(() => {
+                showNotification('Email copied to clipboard!');
+            }).catch(err => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = email;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showNotification('Email copied to clipboard!');
+                } catch (err) {
+                    showNotification('Failed to copy email', 'error');
+                }
+                document.body.removeChild(textArea);
+            });
+        }
+
+        function setTheme(theme) {
+            document.body.className = theme === 'rgb' ? '' : `theme-${theme}`;
+            localStorage.setItem('ksav-theme', theme);
+            
+            // Update dropdown to match
+            const dropdown = document.getElementById('theme-selector');
+            if (dropdown) dropdown.value = theme;
+            
+            // Display friendly theme names
+            const themeNames = {
+                'rgb': 'RGB',
+                'vaulttec': 'Vault-Tec',
+                'nukacola': 'Nuka Cola',
+                'wasteland': 'Wasteland',
+                'medx': 'Med-X',
+                'brotherhood': 'Brotherhood',
+                'institute': 'Institute',
+                'railroad': 'Railroad',
+                'enclave': 'Enclave',
+                'sunset': 'Sunset',
+                'x01': 'X-01',
+                'vim': 'Vim!',
+                'glowingsea': 'Glowing Sea',
+                'synth': 'Synth',
+                'prewargold': 'Pre-War Gold',
+                'mrhandy': 'Mr. Handy',
+                'bloodpack': 'Blood Pack',
+                'lucky38': 'Lucky 38',
+                'psycho': 'Psycho',
+                'abraxo': 'Abraxo',
+                'sierramadre': 'Sierra Madre',
+                'radx': 'Rad-X',
+                'nukawild': 'Nuka Wild',
+                'stealthboy': 'Stealth Boy',
+                'jet': 'Jet',
+                'mentats': 'Mentats',
+                'sunsetsarsaparilla': 'Sunset Sarsaparilla',
+                'cazador': 'Cazador',
+                'buffout': 'Buffout',
+                'powerarmor': 'Power Armor',
+                'deathclaw': 'Deathclaw',
+                'ultracite': 'Ultracite',
+                'nukaquantum': 'Nuka Quantum',
+                'plasmarifle': 'Plasma Rifle',
+                'automatron': 'Automatron',
+                'farharbor': 'Far Harbor',
+                'nukaorange': 'Nuka Orange',
+                'gatlingleser': 'Gatling Laser',
+                'supermutant': 'Super Mutant',
+                'alienblaster': 'Alien Blaster',
+                'minutemen': 'Minutemen',
+                'fusioncore': 'Fusion Core',
+                'nukadark': 'Nuka Dark',
+                'childrenofatom': 'Children of Atom'
+            };
+            
+            showNotification(`Theme changed to ${themeNames[theme]}!`);
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('ksav-theme');
+        if (savedTheme) {
+            if (savedTheme !== 'rgb') {
+                document.body.className = `theme-${savedTheme}`;
+            }
+            // Set dropdown value after DOM loads
+            window.addEventListener('DOMContentLoaded', () => {
+                const dropdown = document.getElementById('theme-selector');
+                if (dropdown) dropdown.value = savedTheme;
+            });
+        }
+
+        function decrypt(base64Data) {
+            try {
+                const decrypted = CryptoJS.AES.decrypt(base64Data, AES_KEY, {
+                    iv: AES_IV,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                
+                const decryptedStr = decrypted.toString(CryptoJS.enc.Utf8);
+                return JSON.parse(decryptedStr);
+            } catch (e) {
+                console.error('Decryption error:', e);
+                throw new Error('Failed to decrypt save file');
+            }
+        }
+
+        function encrypt(data) {
+            try {
+                const jsonString = JSON.stringify(data);
+                const encrypted = CryptoJS.AES.encrypt(jsonString, AES_KEY, {
+                    iv: AES_IV,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                
+                return encrypted.toString();
+            } catch (e) {
+                console.error('Encryption error:', e);
+                throw new Error('Failed to encrypt save file');
+            }
+        }
+
+        function formatNumber(num) {
+            return Math.floor(num).toLocaleString();
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.className = `notification ${type}`;
+            setTimeout(() => {
+                notif.className = 'notification hidden';
+            }, 3000);
+        }
+
+        function switchTab(tabName, event) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        function renderDwellers() {
+            const dwellerList = document.getElementById('dweller-list');
+            const dwellers = saveData.dwellers?.dwellers || [];
+            
+            if (dwellers.length === 0) {
+                dwellerList.innerHTML = '<p style="text-align: center; color: var(--color-tertiary); opacity: 0.6; padding: 2rem;">No dwellers found</p>';
+                return;
+            }
+
+            dwellerList.innerHTML = dwellers.map((dweller, index) => {
+                const stats = dweller.stats?.stats || [];
+                const statNames = ['S', 'P', 'E', 'C', 'I', 'A', 'L'];
+                
+                return `
+                    <div class="dweller-card" onclick="openDwellerModal(${index})" style="cursor: pointer;">
+                        <div class="dweller-header">
+                            <div class="dweller-name">${dweller.name || 'Unknown'} ${dweller.lastName || ''}</div>
+                            <div class="dweller-level">LVL ${dweller.experience?.currentLevel || 1}</div>
+                        </div>
+                        <div class="special-stats">
+                            ${statNames.map((name, i) => `
+                                <div class="stat-box">
+                                    <div class="stat-name">${name}</div>
+                                    <div class="stat-val">${stats[i]?.value || 1}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderWastelandDwellers() {
+            const list = document.getElementById('wasteland-dweller-list');
+            const teams = saveData.vault?.emergencyResponseTeam || [];
+            const wastelandTeams = teams.filter(t => t.teamType === 'WastelandExplore' && t.dweller);
+            
+            document.getElementById('wasteland-dweller-count').textContent = wastelandTeams.length;
+            
+            if (wastelandTeams.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--color-tertiary); opacity: 0.6; padding: 2rem;">No dwellers in wasteland</p>';
+                return;
+            }
+
+            list.innerHTML = wastelandTeams.map((team, index) => {
+                const dweller = team.dweller;
+                return `
+                    <div class="dweller-card" onclick="openWastelandDwellerModal(${index})">
+                        <div class="dweller-header">
+                            <div class="dweller-name">${dweller.name || 'Unknown'} ${dweller.lastName || ''}</div>
+                            <div class="dweller-level">
+                                ⏱ ${Math.floor((team.timeElapsed || 0) / 60)}m | 
+                                ❤️ ${Math.floor(dweller.health?.healthValue || 100)}
+                            </div>
+                        </div>
+                        <p style="color: var(--color-tertiary); font-size: 0.9rem; margin-top: 0.5rem;">
+                            Caps: ${team.caps || 0} | Items: ${(team.collectedItems || []).length}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderWastelandRobots() {
+            const list = document.getElementById('wasteland-robot-list');
+            const actors = saveData.dwellers?.actors || [];
+            const wastelandActors = actors.filter(a => a.currentQuestId && a.currentQuestId.includes('wasteland'));
+            
+            document.getElementById('wasteland-robot-count').textContent = wastelandActors.length;
+            
+            if (wastelandActors.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--color-tertiary); opacity: 0.6; padding: 2rem;">No robots in wasteland</p>';
+                return;
+            }
+
+            list.innerHTML = wastelandActors.map((actor, index) => {
+                return `
+                    <div class="dweller-card" onclick="openWastelandRobotModal(${index})">
+                        <div class="dweller-header">
+                            <div class="dweller-name">${actor.name || 'Mr. Handy'}</div>
+                            <div class="dweller-level">
+                                ❤️ ${Math.floor(actor.health?.healthValue || 100)} / ${Math.floor(actor.health?.maxHealth || 100)}
+                            </div>
+                        </div>
+                        <p style="color: var(--color-tertiary); font-size: 0.9rem; margin-top: 0.5rem;">
+                            ${actor.isDead ? '💀 Dead' : '✅ Active'}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openWastelandDwellerModal(index) {
+            const teams = saveData.vault?.emergencyResponseTeam || [];
+            const wastelandTeams = teams.filter(t => t.teamType === 'WastelandExplore' && t.dweller);
+            const team = wastelandTeams[index];
+            
+            if (!team) return;
+            
+            const dweller = team.dweller;
+            const modal = document.getElementById('dweller-modal');
+            const modalBody = document.getElementById('dweller-modal-body');
+            const modalTitle = document.getElementById('dweller-modal-title');
+            
+            modalTitle.textContent = `${dweller.name || 'Unknown'} ${dweller.lastName || ''} (Wasteland)`;
+            
+            modalBody.innerHTML = `
+                <div style="display: grid; gap: 1rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Health</label>
+                            <input type="number" id="wasteland-dweller-health" value="${Math.floor(dweller.health?.healthValue || 100)}" min="0" max="999" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Radiation</label>
+                            <input type="number" id="wasteland-dweller-rad" value="${Math.floor(dweller.health?.radiationValue || 0)}" min="0" max="999" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Time Elapsed (seconds)</label>
+                        <input type="number" id="wasteland-time-elapsed" value="${Math.floor(team.timeElapsed || 0)}" min="0" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Caps Found</label>
+                        <input type="number" id="wasteland-caps" value="${team.caps || 0}" min="0" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                    </div>
+                    
+                    <button onclick="saveWastelandDwellerEdits(${index})" 
+                        style="margin-top: 0.5rem; padding: 0.75rem; background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2)); 
+                        border: 2px solid var(--color-primary); border-radius: 6px; color: white; font-size: 1rem; 
+                        font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Exo 2', sans-serif;
+                        box-shadow: 0 0 15px var(--glow-primary);">
+                        Save Changes
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function saveWastelandDwellerEdits(index) {
+            const teams = saveData.vault?.emergencyResponseTeam || [];
+            const wastelandTeams = teams.filter(t => t.teamType === 'WastelandExplore' && t.dweller);
+            const team = wastelandTeams[index];
+            
+            if (!team) return;
+            
+            const dweller = team.dweller;
+            const newHealth = parseInt(document.getElementById('wasteland-dweller-health').value);
+            const newRad = parseInt(document.getElementById('wasteland-dweller-rad').value);
+            const newTime = parseInt(document.getElementById('wasteland-time-elapsed').value);
+            const newCaps = parseInt(document.getElementById('wasteland-caps').value);
+            
+            if (!dweller.health) dweller.health = {};
+            dweller.health.healthValue = Math.max(0, Math.min(999, newHealth));
+            dweller.health.radiationValue = Math.max(0, Math.min(999, newRad));
+            
+            team.timeElapsed = Math.max(0, newTime);
+            team.caps = Math.max(0, newCaps);
+            
+            closeDwellerModal();
+            renderWastelandDwellers();
+            showNotification('Wasteland dweller updated!');
+        }
+
+        function openWastelandRobotModal(index) {
+            const actors = saveData.dwellers?.actors || [];
+            const wastelandActors = actors.filter(a => a.currentQuestId && a.currentQuestId.includes('wasteland'));
+            const actor = wastelandActors[index];
+            
+            if (!actor) return;
+            
+            const modal = document.getElementById('dweller-modal');
+            const modalBody = document.getElementById('dweller-modal-body');
+            const modalTitle = document.getElementById('dweller-modal-title');
+            
+            modalTitle.textContent = actor.name || 'Mr. Handy';
+            
+            modalBody.innerHTML = `
+                <div style="display: grid; gap: 1rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Health</label>
+                            <input type="number" id="robot-health" value="${Math.floor(actor.health?.healthValue || 100)}" min="0" max="999" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Max Health</label>
+                            <input type="number" id="robot-maxhealth" value="${Math.floor(actor.health?.maxHealth || 100)}" min="10" max="999" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Status</label>
+                        <select id="robot-dead" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                            <option value="false" ${!actor.isDead ? 'selected' : ''}>Active</option>
+                            <option value="true" ${actor.isDead ? 'selected' : ''}>Dead</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="saveWastelandRobotEdits(${index})" 
+                        style="margin-top: 0.5rem; padding: 0.75rem; background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2)); 
+                        border: 2px solid var(--color-primary); border-radius: 6px; color: white; font-size: 1rem; 
+                        font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Exo 2', sans-serif;
+                        box-shadow: 0 0 15px var(--glow-primary);">
+                        Save Changes
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function saveWastelandRobotEdits(index) {
+            const actors = saveData.dwellers?.actors || [];
+            const wastelandActors = actors.filter(a => a.currentQuestId && a.currentQuestId.includes('wasteland'));
+            const actor = wastelandActors[index];
+            
+            if (!actor) return;
+            
+            const newHealth = parseInt(document.getElementById('robot-health').value);
+            const newMaxHealth = parseInt(document.getElementById('robot-maxhealth').value);
+            const isDead = document.getElementById('robot-dead').value === 'true';
+            
+            if (!actor.health) actor.health = {};
+            actor.health.maxHealth = Math.max(10, Math.min(999, newMaxHealth));
+            actor.health.healthValue = Math.max(0, Math.min(newMaxHealth, newHealth));
+            actor.isDead = isDead;
+            
+            closeDwellerModal();
+            renderWastelandRobots();
+            showNotification('Wasteland robot updated!');
+        }
+
+        function renderHandyUnits() {
+            const list = document.getElementById('handy-list');
+            const actors = saveData.dwellers?.actors || [];
+            // Filter for Mr. Handy: check for type 'MrHandy' or if name contains 'Handy' and it's not in wasteland
+            const handyUnits = actors.filter(a => {
+                const isNotInWasteland = !a.currentQuestId || !a.currentQuestId.includes('wasteland');
+                const isMrHandy = a.type === 'MrHandy' || (a.name && a.name.includes('Handy'));
+                return isNotInWasteland && isMrHandy;
+            });
+            
+            document.getElementById('handy-count').textContent = handyUnits.length;
+            
+            if (handyUnits.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--color-tertiary); opacity: 0.6; padding: 2rem;">No Mr. Handy units in vault</p>';
+                return;
+            }
+
+            list.innerHTML = handyUnits.map((actor, index) => {
+                const roomName = actor.assignedRoomId ? `Room: ${actor.assignedRoomId}` : 'Unassigned';
+                return `
+                    <div class="dweller-card" onclick="openHandyModal(${index})">
+                        <div class="dweller-header">
+                            <div class="dweller-name">${actor.name || 'Mr. Handy'}</div>
+                            <div class="dweller-level">
+                                ❤️ ${Math.floor(actor.health?.healthValue || 100)} / ${Math.floor(actor.health?.maxHealth || 100)}
+                            </div>
+                        </div>
+                        <p style="color: var(--color-tertiary); font-size: 0.9rem; margin-top: 0.5rem;">
+                            ${roomName} | ${actor.isDead ? '💀 Dead' : '✅ Active'}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openHandyModal(index) {
+            const actors = saveData.dwellers?.actors || [];
+            const handyUnits = actors.filter(a => {
+                const isNotInWasteland = !a.currentQuestId || !a.currentQuestId.includes('wasteland');
+                const isMrHandy = a.type === 'MrHandy' || (a.name && a.name.includes('Handy'));
+                return isNotInWasteland && isMrHandy;
+            });
+            const actor = handyUnits[index];
+            
+            if (!actor) return;
+            
+            const modal = document.getElementById('dweller-modal');
+            const modalBody = document.getElementById('dweller-modal-body');
+            const modalTitle = document.getElementById('dweller-modal-title');
+            
+            modalTitle.textContent = actor.name || 'Mr. Handy';
+            
+            modalBody.innerHTML = `
+                <div style="display: grid; gap: 1rem;">
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Name</label>
+                        <input type="text" id="handy-name" value="${actor.name || 'Mr. Handy'}" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Health</label>
+                            <input type="number" id="handy-health" value="${Math.floor(actor.health?.healthValue || 100)}" min="0" max="999" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Max Health</label>
+                            <input type="number" id="handy-maxhealth" value="${Math.floor(actor.health?.maxHealth || 100)}" min="10" max="999" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Status</label>
+                        <select id="handy-dead" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                            <option value="false" ${!actor.isDead ? 'selected' : ''}>Active</option>
+                            <option value="true" ${actor.isDead ? 'selected' : ''}>Dead</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="saveHandyEdits(${index})" 
+                        style="margin-top: 0.5rem; padding: 0.75rem; background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2)); 
+                        border: 2px solid var(--color-primary); border-radius: 6px; color: white; font-size: 1rem; 
+                        font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Exo 2', sans-serif;
+                        box-shadow: 0 0 15px var(--glow-primary);">
+                        Save Changes
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function saveHandyEdits(index) {
+            const actors = saveData.dwellers?.actors || [];
+            const handyUnits = actors.filter(a => {
+                const isNotInWasteland = !a.currentQuestId || !a.currentQuestId.includes('wasteland');
+                const isMrHandy = a.type === 'MrHandy' || (a.name && a.name.includes('Handy'));
+                return isNotInWasteland && isMrHandy;
+            });
+            const actor = handyUnits[index];
+            
+            if (!actor) return;
+            
+            const newName = document.getElementById('handy-name').value;
+            const newHealth = parseInt(document.getElementById('handy-health').value);
+            const newMaxHealth = parseInt(document.getElementById('handy-maxhealth').value);
+            const isDead = document.getElementById('handy-dead').value === 'true';
+            
+            actor.name = newName || 'Mr. Handy';
+            
+            if (!actor.health) actor.health = {};
+            actor.health.maxHealth = Math.max(10, Math.min(999, newMaxHealth));
+            actor.health.healthValue = Math.max(0, Math.min(newMaxHealth, newHealth));
+            actor.isDead = isDead;
+            
+            closeDwellerModal();
+            renderHandyUnits();
+            showNotification('Mr. Handy updated!');
+        }
+
+        function renderPets() {
+            const list = document.getElementById('pets-list');
+            const dwellers = saveData.dwellers?.dwellers || [];
+            
+            // Collect all pets from all dwellers - check multiple possible property names
+            const allPets = [];
+            dwellers.forEach((dweller, dwellerIndex) => {
+                // Check various possible pet property names
+                const pet = dweller.equipedPet || dweller.equippedPet || dweller.pet;
+                
+                if (pet && (pet.id || pet.type)) {
+                    allPets.push({
+                        pet: pet,
+                        dweller: dweller,
+                        dwellerIndex: dwellerIndex
+                    });
+                }
+            });
+            
+            // Also check vault inventory for pets not assigned to dwellers
+            const vaultPets = saveData.vault?.inventory?.items || [];
+            vaultPets.forEach((item, itemIndex) => {
+                if (item.type === 'Pet' || (item.id && item.id.toLowerCase().includes('pet'))) {
+                    allPets.push({
+                        pet: item,
+                        dweller: null,
+                        dwellerIndex: null,
+                        isInventory: true,
+                        inventoryIndex: itemIndex
+                    });
+                }
+            });
+            
+            document.getElementById('pets-count').textContent = allPets.length;
+            
+            if (allPets.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--color-tertiary); opacity: 0.6; padding: 2rem;">No pets found</p>';
+                return;
+            }
+
+            list.innerHTML = allPets.map((petData, index) => {
+                const pet = petData.pet;
+                const dweller = petData.dweller;
+                const dwellerName = dweller ? `${dweller.name || 'Unknown'} ${dweller.lastName || ''}`.trim() : 'Unassigned';
+                const bonusType = pet.extraData?.bonusValue ? `+${pet.extraData.bonusValue}%` : 'Standard';
+                const location = petData.isInventory ? '📦 In Inventory' : `👤 ${dwellerName}`;
+                
+                return `
+                    <div class="dweller-card" onclick="openPetModal(${index})">
+                        <div class="dweller-header">
+                            <div class="dweller-name">${pet.id || pet.type || 'Pet'}</div>
+                            <div class="dweller-level">${bonusType}</div>
+                        </div>
+                        <p style="color: var(--color-tertiary); font-size: 0.9rem; margin-top: 0.5rem;">
+                            ${location}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPetModal(index) {
+            const dwellers = saveData.dwellers?.dwellers || [];
+            
+            // Collect all pets from all dwellers
+            const allPets = [];
+            dwellers.forEach((dweller, dwellerIndex) => {
+                const pet = dweller.equipedPet || dweller.equippedPet || dweller.pet;
+                
+                if (pet && (pet.id || pet.type)) {
+                    allPets.push({
+                        pet: pet,
+                        dweller: dweller,
+                        dwellerIndex: dwellerIndex
+                    });
+                }
+            });
+            
+            // Also check vault inventory
+            const vaultPets = saveData.vault?.inventory?.items || [];
+            vaultPets.forEach((item, itemIndex) => {
+                if (item.type === 'Pet' || (item.id && item.id.toLowerCase().includes('pet'))) {
+                    allPets.push({
+                        pet: item,
+                        dweller: null,
+                        dwellerIndex: null,
+                        isInventory: true,
+                        inventoryIndex: itemIndex
+                    });
+                }
+            });
+            
+            const petData = allPets[index];
+            if (!petData) return;
+            
+            const pet = petData.pet;
+            const dweller = petData.dweller;
+            const dwellerName = dweller ? `${dweller.name || 'Unknown'} ${dweller.lastName || ''}`.trim() : 'In Inventory';
+            
+            const modal = document.getElementById('dweller-modal');
+            const modalBody = document.getElementById('dweller-modal-body');
+            const modalTitle = document.getElementById('dweller-modal-title');
+            
+            modalTitle.textContent = pet.id || 'Pet';
+            
+            const quantityField = petData.isInventory ? `
+                <div>
+                    <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Quantity</label>
+                    <input type="number" id="pet-quantity" value="${pet.quantity || 1}" min="1" max="999" 
+                        style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                        border-radius: 6px; color: white; font-size: 0.95rem;">
+                </div>
+            ` : '';
+            
+            modalBody.innerHTML = `
+                <div style="display: grid; gap: 1rem;">
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">${petData.isInventory ? 'Location' : 'Assigned to'}</label>
+                        <input type="text" value="${dwellerName}" disabled
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.5); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: rgba(255,255,255,0.6); font-size: 0.95rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Pet Name</label>
+                        <input type="text" id="pet-id" value="${pet.id || ''}" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Pet Type</label>
+                        <input type="text" id="pet-type" value="${pet.type || 'Pet'}" disabled
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.5); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: rgba(255,255,255,0.6); font-size: 0.95rem;">
+                    </div>
+                    
+                    ${quantityField}
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Bonus Value</label>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="number" id="pet-bonus" value="${pet.extraData?.bonusValue || 0}" min="0" max="100" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                            <span style="color: var(--color-tertiary); font-size: 1rem; min-width: 30px;">%</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="savePetEdits(${index})" 
+                        style="margin-top: 0.5rem; padding: 0.75rem; background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2)); 
+                        border: 2px solid var(--color-primary); border-radius: 6px; color: white; font-size: 1rem; 
+                        font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Exo 2', sans-serif;
+                        box-shadow: 0 0 15px var(--glow-primary);">
+                        Save Changes
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function savePetEdits(index) {
+            const dwellers = saveData.dwellers?.dwellers || [];
+            
+            // Collect all pets from all dwellers
+            const allPets = [];
+            dwellers.forEach((dweller, dwellerIndex) => {
+                const pet = dweller.equipedPet || dweller.equippedPet || dweller.pet;
+                
+                if (pet && (pet.id || pet.type)) {
+                    allPets.push({
+                        pet: pet,
+                        dweller: dweller,
+                        dwellerIndex: dwellerIndex
+                    });
+                }
+            });
+            
+            // Also check vault inventory
+            const vaultPets = saveData.vault?.inventory?.items || [];
+            vaultPets.forEach((item, itemIndex) => {
+                if (item.type === 'Pet' || (item.id && item.id.toLowerCase().includes('pet'))) {
+                    allPets.push({
+                        pet: item,
+                        dweller: null,
+                        dwellerIndex: null,
+                        isInventory: true,
+                        inventoryIndex: itemIndex
+                    });
+                }
+            });
+            
+            const petData = allPets[index];
+            if (!petData) return;
+            
+            const pet = petData.pet;
+            const newId = document.getElementById('pet-id').value;
+            const newBonus = parseInt(document.getElementById('pet-bonus').value);
+            
+            pet.id = newId;
+            // Don't edit type - it's read-only now
+            
+            if (!pet.extraData) pet.extraData = {};
+            pet.extraData.bonusValue = Math.max(0, Math.min(100, newBonus));
+            
+            // If it's an inventory pet, also update quantity if the field exists
+            if (petData.isInventory) {
+                const newQuantity = parseInt(document.getElementById('pet-quantity')?.value || 1);
+                pet.quantity = Math.max(1, Math.min(999, newQuantity));
+            }
+            
+            closeDwellerModal();
+            renderPets();
+            showNotification('Pet updated!');
+        }
+
+        function updateUI() {
+            if (!saveData) return;
+
+            document.getElementById('vault-number').textContent = saveData.vault.VaultName || '---';
+            document.getElementById('dweller-count').textContent = saveData.dwellers?.dwellers?.length || 0;
+            document.getElementById('dweller-count-title').textContent = saveData.dwellers?.dwellers?.length || 0;
+
+            document.getElementById('vault-name-input').value = saveData.vault.VaultName || '';
+            document.getElementById('vault-mode-input').value = saveData.vault.VaultMode || 0;
+            
+            document.getElementById('caps-input').value = Math.floor(saveData.vault?.storage?.resources?.Nuka || 0);
+            document.getElementById('quantum-input').value = Math.floor(saveData.vault?.storage?.resources?.NukaColaQuantum || 0);
+            document.getElementById('stimpack-input').value = Math.floor(saveData.vault?.storage?.resources?.StimPack || 0);
+            document.getElementById('radaway-input').value = Math.floor(saveData.vault?.storage?.resources?.RadAway || 0);
+            document.getElementById('food-input').value = Math.floor(saveData.vault?.storage?.resources?.Food || 0);
+            document.getElementById('energy-input').value = Math.floor(saveData.vault?.storage?.resources?.Energy || 0);
+            document.getElementById('water-input').value = Math.floor(saveData.vault?.storage?.resources?.Water || 0);
+            document.getElementById('lunchbox-input').value = Math.floor(saveData.vault?.storage?.resources?.Lunchbox || 0);
+            document.getElementById('handies-input').value = Math.floor(saveData.vault?.storage?.resources?.MrHandy || 0);
+            document.getElementById('petcarrier-input').value = Math.floor(saveData.vault?.storage?.resources?.PetCarrier || 0);
+            document.getElementById('starterpack-input').value = Math.floor(saveData.vault?.storage?.resources?.StarterPack || 0);
+
+            renderDwellers();
+            renderWastelandDwellers();
+            renderWastelandRobots();
+            renderHandyUnits();
+            renderPets();
+        }
+
+        function setupInputListeners() {
+            document.getElementById('vault-name-input').addEventListener('input', (e) => {
+                saveData.vault.VaultName = e.target.value;
+                updateUI();
+            });
+
+            document.getElementById('vault-mode-input').addEventListener('change', (e) => {
+                saveData.vault.VaultMode = parseInt(e.target.value);
+            });
+
+            const resourceInputs = [
+                { id: 'caps-input', key: 'Nuka' },
+                { id: 'quantum-input', key: 'NukaColaQuantum' },
+                { id: 'stimpack-input', key: 'StimPack' },
+                { id: 'radaway-input', key: 'RadAway' },
+                { id: 'food-input', key: 'Food' },
+                { id: 'energy-input', key: 'Energy' },
+                { id: 'water-input', key: 'Water' },
+                { id: 'lunchbox-input', key: 'Lunchbox' },
+                { id: 'handies-input', key: 'MrHandy' },
+                { id: 'petcarrier-input', key: 'PetCarrier' },
+                { id: 'starterpack-input', key: 'StarterPack' }
+            ];
+
+            resourceInputs.forEach(({ id, key }) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    saveData.vault.storage.resources[key] = Math.max(0, parseInt(e.target.value) || 0);
+                    updateUI();
+                });
+            });
+        }
+
+        document.getElementById('file-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                saveData = decrypt(text);
+                
+                document.getElementById('upload-section').classList.add('hidden');
+                document.getElementById('editor-section').classList.remove('hidden');
+                
+                updateUI();
+                setupInputListeners();
+                showNotification('Save file loaded successfully!');
+            } catch (error) {
+                console.error(error);
+                showNotification('Failed to load save file. Please ensure it\'s a valid .sav file.', 'error');
+            }
+        });
+
+        function maxAllDwellerStats() {
+            if (!saveData || !saveData.dwellers?.dwellers) return;
+            
+            saveData.dwellers.dwellers = saveData.dwellers.dwellers.map(d => ({
+                ...d,
+                stats: {
+                    stats: Array(7).fill({ value: 10 })
+                },
+                experience: {
+                    ...d.experience,
+                    currentLevel: 50
+                },
+                happiness: {
+                    happinessValue: 100
+                }
+            }));
+            
+            renderDwellers();
+            showNotification('All dweller stats maximized!');
+        }
+
+        function healAllDwellers() {
+            if (!saveData || !saveData.dwellers?.dwellers) return;
+            
+            saveData.dwellers.dwellers = saveData.dwellers.dwellers.map(d => ({
+                ...d,
+                health: {
+                    ...d.health,
+                    healthValue: d.health?.maxHealth || 100,
+                    radiationValue: 0
+                }
+            }));
+            
+            renderDwellers();
+            showNotification('All dwellers healed!');
+        }
+
+        function maxHappiness() {
+            if (!saveData || !saveData.dwellers?.dwellers) return;
+            
+            saveData.dwellers.dwellers = saveData.dwellers.dwellers.map(d => ({
+                ...d,
+                happiness: {
+                    happinessValue: 100
+                }
+            }));
+            
+            renderDwellers();
+            showNotification('All dwellers are now happy!');
+        }
+
+        function maxAllResources() {
+            if (!saveData) return;
+            
+            saveData.vault.storage.resources.Nuka = 999999;
+            saveData.vault.storage.resources.NukaColaQuantum = 999;
+            saveData.vault.storage.resources.StimPack = 999;
+            saveData.vault.storage.resources.RadAway = 999;
+            saveData.vault.storage.resources.Lunchbox = 999;
+            saveData.vault.storage.resources.MrHandy = 99;
+            saveData.vault.storage.resources.PetCarrier = 99;
+            
+            updateUI();
+            showNotification('All resources maxed!');
+        }
+
+        function removeRocks() {
+            if (!saveData || !saveData.vault?.rocks) return;
+            
+            saveData.vault.rocks = [];
+            
+            showNotification('All rocks removed!');
+        }
+
+        function unlockAllRooms() {
+            if (!saveData || !saveData.vault?.rooms) return;
+            
+            saveData.vault.rooms.forEach(room => {
+                if (room.deserializeID) {
+                    room.currentStateName = 'Idle';
+                }
+            });
+            
+            showNotification('All rooms unlocked!');
+        }
+
+        function unlockAllRecipes() {
+            if (!saveData || !saveData.vault?.storage) return;
+            
+            if (!saveData.vault.storage.recipes) {
+                saveData.vault.storage.recipes = [];
+            }
+            
+            // Add all recipe IDs (this is a simplified version, actual recipe IDs would need to be comprehensive)
+            const allRecipes = Array.from({length: 200}, (_, i) => ({id: i + 1}));
+            saveData.vault.storage.recipes = allRecipes;
+            
+            showNotification('All recipes unlocked!');
+        }
+
+        function clearEmergencies() {
+            if (!saveData || !saveData.vault?.rooms) return;
+            
+            saveData.vault.rooms.forEach(room => {
+                if (room.emergencyDone !== undefined) {
+                    room.emergencyDone = true;
+                }
+                if (room.rushTask) {
+                    delete room.rushTask;
+                }
+            });
+            
+            showNotification('All emergencies cleared!');
+        }
+
+        function acceptWaitingDwellers() {
+            if (!saveData || !saveData.vault?.dwellers) return;
+            
+            if (saveData.vault.waitingDwellers && saveData.vault.waitingDwellers.length > 0) {
+                const count = saveData.vault.waitingDwellers.length;
+                saveData.vault.waitingDwellers.forEach(dweller => {
+                    saveData.dwellers.dwellers.push(dweller);
+                });
+                saveData.vault.waitingDwellers = [];
+                showNotification(`Accepted ${count} waiting dweller(s)!`);
+            } else {
+                showNotification('No dwellers waiting!');
+            }
+        }
+
+        let currentDwellerIndex = null;
+
+        const weaponsList = [
+            'None', 'Rusty Laser Pistol', 'Laser Pistol', 'Enhanced Laser Pistol', 'Plasma Pistol', 
+            'Institute Pistol', 'Alien Blaster', 'Plasma Rifle', 'Institute Rifle', 'Laser Rifle',
+            'Railway Rifle', 'Minigun', 'Gatling Laser', 'Fat Man', 'Dragon\'s Maw', 
+            '.32 Pistol', '10mm Pistol', 'Scoped .44', '.44 Revolver', 'Deliverer', 
+            'Shotgun', 'Combat Shotgun', 'Hunting Rifle', 'Sniper Rifle', 
+            'Assault Rifle', 'Combat Rifle', 'Gauss Rifle', 'Flamer'
+        ];
+
+        const outfitsList = [
+            'None', 'Jumpsuit', 'Leather Armor', 'Combat Armor', 'Heavy Combat Armor',
+            'T-45 Power Armor', 'T-51 Power Armor', 'T-60 Power Armor', 'X-01 Power Armor',
+            'Lab Coat', 'Engineer Outfit', 'Ninja Outfit', 'Minuteman Outfit',
+            'Grognak Costume', 'Nuka-Cola Outfit', 'Vault-Tec Outfit'
+        ];
+
+        function openDwellerModal(index) {
+            currentDwellerIndex = index;
+            const dweller = saveData.dwellers.dwellers[index];
+            const modal = document.getElementById('dweller-modal');
+            const modalBody = document.getElementById('dweller-modal-body');
+            const modalTitle = document.getElementById('dweller-modal-title');
+            
+            modalTitle.textContent = `${dweller.name || 'Unknown'} ${dweller.lastName || ''}`;
+            
+            const currentLevel = dweller.experience?.currentLevel || 1;
+            const currentHealth = dweller.health?.healthValue || 100;
+            const currentMaxHealth = dweller.health?.maxHealth || 100;
+            const currentWeapon = dweller.equippedWeapon?.id || 'None';
+            const currentOutfit = dweller.equippedOutfit?.id || 'None';
+            
+            // Get SPECIAL stats
+            const stats = dweller.stats?.stats || [];
+            const statNames = ['Strength', 'Perception', 'Endurance', 'Charisma', 'Intelligence', 'Agility', 'Luck'];
+            
+            modalBody.innerHTML = `
+                <div style="display: grid; gap: 1rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Level</label>
+                            <input type="number" id="dweller-level" value="${currentLevel}" min="1" max="50" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Health</label>
+                            <input type="number" id="dweller-health" value="${currentHealth}" min="0" max="999" 
+                                style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                border-radius: 6px; color: white; font-size: 0.95rem;">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Max Health</label>
+                        <input type="number" id="dweller-maxhealth" value="${currentMaxHealth}" min="10" max="999" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.8rem; font-size: 1rem; font-weight: 700;">SPECIAL Stats</label>
+                        <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem;">
+                            ${statNames.map((name, i) => `
+                                <div>
+                                    <label style="display: block; color: var(--color-tertiary); margin-bottom: 0.2rem; font-size: 0.8rem; text-align: center;">${name.charAt(0)}</label>
+                                    <input type="number" id="dweller-stat-${i}" value="${stats[i]?.value || 1}" min="1" max="10" 
+                                        style="width: 100%; padding: 0.4rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                                        border-radius: 4px; color: white; font-size: 0.9rem; text-align: center;">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Weapon</label>
+                        <select id="dweller-weapon" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                            ${weaponsList.map(w => `<option value="${w}" ${w === currentWeapon ? 'selected' : ''}>${w}</option>`).join('')}
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; color: var(--color-secondary); margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 600;">Outfit</label>
+                        <select id="dweller-outfit" 
+                            style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 2px solid var(--color-border); 
+                            border-radius: 6px; color: white; font-size: 0.95rem;">
+                            ${outfitsList.map(o => `<option value="${o}" ${o === currentOutfit ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select>
+                    </div>
+                    
+                    <button onclick="saveDwellerEdits()" 
+                        style="margin-top: 0.5rem; padding: 0.75rem; background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2)); 
+                        border: 2px solid var(--color-primary); border-radius: 6px; color: white; font-size: 1rem; 
+                        font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Exo 2', sans-serif;
+                        box-shadow: 0 0 15px var(--glow-primary);">
+                        Save Changes
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function closeDwellerModal() {
+            document.getElementById('dweller-modal').style.display = 'none';
+            currentDwellerIndex = null;
+        }
+
+        function saveDwellerEdits() {
+            if (currentDwellerIndex === null) return;
+            
+            const dweller = saveData.dwellers.dwellers[currentDwellerIndex];
+            const newLevel = parseInt(document.getElementById('dweller-level').value);
+            const newHealth = parseInt(document.getElementById('dweller-health').value);
+            const newMaxHealth = parseInt(document.getElementById('dweller-maxhealth').value);
+            const newWeapon = document.getElementById('dweller-weapon').value;
+            const newOutfit = document.getElementById('dweller-outfit').value;
+            
+            // Update level
+            if (!dweller.experience) dweller.experience = {};
+            dweller.experience.currentLevel = Math.max(1, Math.min(50, newLevel));
+            
+            // Update health and max health
+            if (!dweller.health) dweller.health = {};
+            dweller.health.maxHealth = Math.max(10, Math.min(999, newMaxHealth));
+            dweller.health.healthValue = Math.max(0, Math.min(newMaxHealth, newHealth));
+            
+            // Update SPECIAL stats
+            if (!dweller.stats) dweller.stats = { stats: [] };
+            if (!dweller.stats.stats) dweller.stats.stats = [];
+            
+            for (let i = 0; i < 7; i++) {
+                const statInput = document.getElementById(`dweller-stat-${i}`);
+                if (statInput) {
+                    const newValue = Math.max(1, Math.min(10, parseInt(statInput.value)));
+                    if (!dweller.stats.stats[i]) {
+                        dweller.stats.stats[i] = { value: newValue };
+                    } else {
+                        dweller.stats.stats[i].value = newValue;
+                    }
+                }
+            }
+            
+            // Update weapon
+            if (!dweller.equippedWeapon) dweller.equippedWeapon = {};
+            dweller.equippedWeapon.id = newWeapon === 'None' ? '' : newWeapon;
+            dweller.equippedWeapon.type = newWeapon === 'None' ? '' : 'Weapon';
+            
+            // Update outfit
+            if (!dweller.equippedOutfit) dweller.equippedOutfit = {};
+            dweller.equippedOutfit.id = newOutfit === 'None' ? '' : newOutfit;
+            dweller.equippedOutfit.type = newOutfit === 'None' ? '' : 'Outfit';
+            
+            closeDwellerModal();
+            renderDwellers();
+            showNotification('Dweller updated successfully!');
+        }
+
+        function downloadSave() {
+            if (!saveData) return;
+
+            try {
+                const encrypted = encrypt(saveData);
+                const blob = new Blob([encrypted], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Vault${saveData.vault.VaultName || '1'}.sav`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showNotification('Save file downloaded!');
+            } catch (error) {
+                console.error(error);
+                showNotification('Failed to create save file.', 'error');
+            }
+        }
+
+        function resetEditor() { location.reload(); } </script></body></html>
